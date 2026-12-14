@@ -85,7 +85,7 @@ Duration: 0:02:00
 The data are the same as in the other codelabs: the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992) and one short definition per trait. Each item has a known intended construct and keying direction (`1` = positively keyed, `-1` = negatively keyed).
 
 ```python
-BASE = "https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/"
+BASE = "https://raw.githubusercontent.com/dr-phil-lee/content-validity-tutorials/main/data/"
 items = pd.read_csv(BASE + "ipip50_big_five.csv")
 defs = pd.read_csv(BASE + "big_five_definitions.csv")
 

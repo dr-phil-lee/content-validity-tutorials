@@ -90,7 +90,7 @@ ANCHORS = 7     # points on the rating scale
     
       <google-codelab-step label="Load the items and the definitions" duration="2">
         <p>The data are the same as in the other codelabs: the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992) and one short definition per trait. Each item has a known intended construct and keying direction (<code>1</code> = positively keyed, <code>-1</code> = negatively keyed).</p>
-<pre><code language="language-python" class="language-python">BASE = &#34;https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/&#34;
+<pre><code language="language-python" class="language-python">BASE = &#34;https://raw.githubusercontent.com/dr-phil-lee/content-validity-tutorials/main/data/&#34;
 items = pd.read_csv(BASE + &#34;ipip50_big_five.csv&#34;)
 defs = pd.read_csv(BASE + &#34;big_five_definitions.csv&#34;)
 

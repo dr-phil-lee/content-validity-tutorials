@@ -63,7 +63,7 @@ Duration: 0:03:00
 The example uses the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992), which are in the public domain. Each of the five traits has ten items, and each item has a known intended construct and keying direction (`1` = positively keyed, `-1` = negatively keyed).
 
 ```python
-BASE = "https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/"
+BASE = "https://raw.githubusercontent.com/dr-phil-lee/content-validity-tutorials/main/data/"
 items = pd.read_csv(BASE + "ipip50_big_five.csv")
 defs = pd.read_csv(BASE + "big_five_definitions.csv")
 

@@ -10,9 +10,12 @@ Five tutorials in Google Codelabs format that accompany the review paper. Each a
 | 4 | Natural language inference | `codelabs/04-natural-language-inference.md` | `scripts/04_natural_language_inference.py` |
 | 5 | LLM-as-a-judge | `codelabs/05-llm-as-a-judge.md` | `scripts/05_llm_as_a_judge.py` |
 
+Website: https://dr-phil-lee.github.io/content-validity-tutorials/
+
 ## Folders
 
 - `docs/`: the tutorial website (served by GitHub Pages).
+- `notebooks/`: the same tutorials as Jupyter notebooks that open in Google Colab (built by `scripts/build_notebooks.py`).
 - `codelabs/`: the tutorial sources in Markdown.
 - `scripts/`: the scripts that produced the reported numbers. Run them from this folder, for example `python scripts/03_fine_tuned_embedding.py`.
 - `data/`: the 50 items, the five construct definitions, and the 518 training items for Tutorial 2. The items come from the International Personality Item Pool, which is in the public domain.
