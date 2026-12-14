@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T07:53:12-05:00",
+  "id": "cv-01-zero-shot-classification",
+  "duration": 61,
+  "title": "Content Validity with Zero-Shot Classification",
+  "summary": "Assess the content validity of Big Five personality items with off-the-shelf zero-shot classifiers, the computational counterpart of the item-sort task.",
+  "source": "codelabs/01-zero-shot-classification.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "content-validity",
+    "nlp",
+    "zero-shot"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/",
+  "url": "cv-01-zero-shot-classification"
+}

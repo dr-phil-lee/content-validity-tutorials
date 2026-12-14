@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T07:53:12-05:00",
+  "id": "cv-05-llm-as-a-judge",
+  "duration": 81,
+  "title": "Content Validity with an LLM as a Judge",
+  "summary": "Assess the content validity of Big Five personality items by giving large language models the rating task that human judges get.",
+  "source": "codelabs/05-llm-as-a-judge.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "content-validity",
+    "nlp",
+    "llm"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/",
+  "url": "cv-05-llm-as-a-judge"
+}

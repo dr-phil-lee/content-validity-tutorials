@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T07:53:12-05:00",
+  "id": "cv-04-natural-language-inference",
+  "duration": 58,
+  "title": "Content Validity with Natural Language Inference",
+  "summary": "Assess the content validity of Big Five personality items by treating each item-definition pair as a natural language inference problem.",
+  "source": "codelabs/04-natural-language-inference.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "content-validity",
+    "nlp",
+    "natural-language-inference"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/",
+  "url": "cv-04-natural-language-inference"
+}

@@ -1,0 +1,51 @@
+item_id,item,construct,keying,assigned,correct,correspondence,distinctiveness,margin,method,model
+1,Am the life of the party.,Extraversion,1,Extraversion,True,0.9884493,0.9855616,0.983391,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,0.99340534,0.9917567,0.99037206,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.9950164,0.9937705,0.99259806,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,0.99468297,0.9933537,0.9928257,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.9922288,0.990286,0.9891618,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.98658633,0.9832329,0.9791143,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+7,Am interested in people.,Agreeableness,1,Openness,False,0.008583107,-0.23927112,-0.9559199,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.98829365,0.98536706,0.9835886,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.97676975,0.97096217,0.96060944,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.9947214,0.99340177,0.9929409,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.99199015,0.9899877,0.9891648,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+12,Insult people.,Agreeableness,-1,Agreeableness,True,0.99453175,0.99316466,0.9925481,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.99535805,0.99419755,0.993512,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+14,Worry about things.,Neuroticism,1,Neuroticism,True,0.9805982,0.97574776,0.96584404,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+15,Have a vivid imagination.,Openness,1,Openness,True,0.9880106,0.98501325,0.9819405,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.73321533,0.66651917,0.49961102,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,0.99498606,0.9937326,0.99354154,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.9957612,0.9947015,0.9942709,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.9939898,0.9924873,0.9919696,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.99477994,0.9934749,0.9931362,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+21,Start conversations.,Extraversion,1,Extraversion,True,0.98528963,0.981612,0.978399,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.9941553,0.99269414,0.991953,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.99583566,0.99479455,0.994688,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,0.9944279,0.9930349,0.9922121,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+25,Have excellent ideas.,Openness,1,Openness,True,0.98926777,0.9865847,0.9827309,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.6946993,0.6183741,0.4687783,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.9952839,0.99410486,0.9938811,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.9955793,0.9944742,0.99422514,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,0.995037,0.9937963,0.9936519,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+30,Do not have a good imagination.,Openness,-1,Conscientiousness,False,0.05886351,-0.17642061,-0.87577844,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.9915446,0.9894308,0.9875697,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+32,Am not really interested in others.,Agreeableness,-1,Agreeableness,True,0.9915147,0.98939335,0.9865073,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.9937163,0.99214536,0.9899771,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.9943369,0.9929211,0.99212754,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+35,Am quick to understand things.,Openness,1,Openness,True,0.99504626,0.9938078,0.9935256,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+36,Don't like to draw attention to myself.,Extraversion,-1,Agreeableness,False,0.049470797,-0.1881615,-0.8941118,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.99406034,0.9925754,0.9921578,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,0.9947436,0.9934295,0.9930262,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,0.9946872,0.99335897,0.993051,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+40,Use difficult words.,Openness,1,Openness,True,0.99394155,0.99242693,0.9919705,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+41,Don't mind being the center of attention.,Extraversion,1,Agreeableness,False,0.009833111,-0.23770858,-0.9727202,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.99532795,0.99415994,0.99367416,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.99607205,0.99509007,0.99479383,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,0.9947009,0.99337614,0.9929366,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.99471635,0.99339545,0.993025,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.99299836,0.99124795,0.9908936,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.6757782,0.59472275,0.36441177,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.9960674,0.9950843,0.9948926,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,0.9944535,0.99306685,0.9927424,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier
+50,Am full of ideas.,Openness,1,Openness,True,0.90984,0.8873,0.8254594,fine_tuned_bert,Pl2f/ipip-big-five-item-classifier

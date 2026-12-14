@@ -1,0 +1,51 @@
+item_id,item,construct,keying,assigned,correct,correspondence,distinctiveness,margin,method,model
+1,Am the life of the party.,Extraversion,1,Extraversion,True,0.49787638,0.46661618,0.4348872,fine_tuned_embedding,dwulff/mpnet-personality
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,0.2796646,0.23360458,0.20508257,fine_tuned_embedding,dwulff/mpnet-personality
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.38143864,0.32645494,0.27769357,fine_tuned_embedding,dwulff/mpnet-personality
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,0.54062355,0.5012376,0.47778726,fine_tuned_embedding,dwulff/mpnet-personality
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.38219857,0.24527924,0.21150006,fine_tuned_embedding,dwulff/mpnet-personality
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.37917084,0.38074973,0.36524323,fine_tuned_embedding,dwulff/mpnet-personality
+7,Am interested in people.,Agreeableness,1,Agreeableness,True,0.25668627,0.13960631,0.0127954185,fine_tuned_embedding,dwulff/mpnet-personality
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.23015442,0.18282124,0.15076937,fine_tuned_embedding,dwulff/mpnet-personality
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.32287955,0.2538365,0.18991722,fine_tuned_embedding,dwulff/mpnet-personality
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.43753412,0.31833315,0.23930126,fine_tuned_embedding,dwulff/mpnet-personality
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.39359134,0.2931515,0.24052721,fine_tuned_embedding,dwulff/mpnet-personality
+12,Insult people.,Agreeableness,-1,Extraversion,False,0.050144933,0.008764386,-0.008547682,fine_tuned_embedding,dwulff/mpnet-personality
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.27865863,0.17252824,0.12487343,fine_tuned_embedding,dwulff/mpnet-personality
+14,Worry about things.,Neuroticism,1,Neuroticism,True,0.4027778,0.3755123,0.3611931,fine_tuned_embedding,dwulff/mpnet-personality
+15,Have a vivid imagination.,Openness,1,Openness,True,0.4386121,0.37309822,0.32396156,fine_tuned_embedding,dwulff/mpnet-personality
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.35099995,0.32679403,0.29747862,fine_tuned_embedding,dwulff/mpnet-personality
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,0.30972353,0.24421585,0.19449076,fine_tuned_embedding,dwulff/mpnet-personality
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.17030531,0.121839255,0.016926065,fine_tuned_embedding,dwulff/mpnet-personality
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.30182788,0.26257926,0.21546279,fine_tuned_embedding,dwulff/mpnet-personality
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.530386,0.40564668,0.36827332,fine_tuned_embedding,dwulff/mpnet-personality
+21,Start conversations.,Extraversion,1,Extraversion,True,0.40832776,0.3482638,0.29494852,fine_tuned_embedding,dwulff/mpnet-personality
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.24925831,0.21993178,0.17820328,fine_tuned_embedding,dwulff/mpnet-personality
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.28041857,0.22498307,0.2058564,fine_tuned_embedding,dwulff/mpnet-personality
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,0.29161513,0.27570632,0.24388757,fine_tuned_embedding,dwulff/mpnet-personality
+25,Have excellent ideas.,Openness,1,Openness,True,0.25127554,0.12567118,0.07886854,fine_tuned_embedding,dwulff/mpnet-personality
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.30754757,0.24592608,0.1990076,fine_tuned_embedding,dwulff/mpnet-personality
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.30919015,0.27335143,0.24960408,fine_tuned_embedding,dwulff/mpnet-personality
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.3126298,0.22442648,0.18607996,fine_tuned_embedding,dwulff/mpnet-personality
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,0.44201228,0.4293318,0.42040554,fine_tuned_embedding,dwulff/mpnet-personality
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.33829188,0.2743308,0.26174167,fine_tuned_embedding,dwulff/mpnet-personality
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.38427088,0.35376248,0.32281488,fine_tuned_embedding,dwulff/mpnet-personality
+32,Am not really interested in others.,Agreeableness,-1,Agreeableness,True,0.29102212,0.22013417,0.101187766,fine_tuned_embedding,dwulff/mpnet-personality
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.32139754,0.31051296,0.28579482,fine_tuned_embedding,dwulff/mpnet-personality
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.39421725,0.37156603,0.31662333,fine_tuned_embedding,dwulff/mpnet-personality
+35,Am quick to understand things.,Openness,1,Openness,True,0.2945693,0.14671364,0.08138265,fine_tuned_embedding,dwulff/mpnet-personality
+36,Don't like to draw attention to myself.,Extraversion,-1,Extraversion,True,0.3765985,0.3376958,0.3155561,fine_tuned_embedding,dwulff/mpnet-personality
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.2881779,0.22301126,0.1417646,fine_tuned_embedding,dwulff/mpnet-personality
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,0.16570014,0.094994985,0.06357131,fine_tuned_embedding,dwulff/mpnet-personality
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,0.48199794,0.45533845,0.40930438,fine_tuned_embedding,dwulff/mpnet-personality
+40,Use difficult words.,Openness,1,Openness,True,0.3414541,0.19250804,0.17540072,fine_tuned_embedding,dwulff/mpnet-personality
+41,Don't mind being the center of attention.,Extraversion,1,Extraversion,True,0.44361562,0.3785119,0.36522916,fine_tuned_embedding,dwulff/mpnet-personality
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.31518874,0.2498925,0.22450648,fine_tuned_embedding,dwulff/mpnet-personality
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.2610904,0.20657627,0.17199466,fine_tuned_embedding,dwulff/mpnet-personality
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,0.28297994,0.2352646,0.21077617,fine_tuned_embedding,dwulff/mpnet-personality
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.25728244,0.23361881,0.17733994,fine_tuned_embedding,dwulff/mpnet-personality
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.27245942,0.250287,0.21034604,fine_tuned_embedding,dwulff/mpnet-personality
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.23815306,0.13490517,0.016900286,fine_tuned_embedding,dwulff/mpnet-personality
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.28392607,0.20921163,0.19183558,fine_tuned_embedding,dwulff/mpnet-personality
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,0.36472204,0.3164302,0.2292507,fine_tuned_embedding,dwulff/mpnet-personality
+50,Am full of ideas.,Openness,1,Openness,True,0.33381298,0.21439973,0.16625427,fine_tuned_embedding,dwulff/mpnet-personality

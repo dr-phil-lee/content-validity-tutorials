@@ -1,0 +1,51 @@
+item_id,item,construct,keying
+1,Am the life of the party.,Extraversion,1
+2,Feel little concern for others.,Agreeableness,-1
+3,Am always prepared.,Conscientiousness,1
+4,Get stressed out easily.,Neuroticism,1
+5,Have a rich vocabulary.,Openness,1
+6,Don't talk a lot.,Extraversion,-1
+7,Am interested in people.,Agreeableness,1
+8,Leave my belongings around.,Conscientiousness,-1
+9,Am relaxed most of the time.,Neuroticism,-1
+10,Have difficulty understanding abstract ideas.,Openness,-1
+11,Feel comfortable around people.,Extraversion,1
+12,Insult people.,Agreeableness,-1
+13,Pay attention to details.,Conscientiousness,1
+14,Worry about things.,Neuroticism,1
+15,Have a vivid imagination.,Openness,1
+16,Keep in the background.,Extraversion,-1
+17,Sympathize with others' feelings.,Agreeableness,1
+18,Make a mess of things.,Conscientiousness,-1
+19,Seldom feel blue.,Neuroticism,-1
+20,Am not interested in abstract ideas.,Openness,-1
+21,Start conversations.,Extraversion,1
+22,Am not interested in other people's problems.,Agreeableness,-1
+23,Get chores done right away.,Conscientiousness,1
+24,Am easily disturbed.,Neuroticism,1
+25,Have excellent ideas.,Openness,1
+26,Have little to say.,Extraversion,-1
+27,Have a soft heart.,Agreeableness,1
+28,Often forget to put things back in their proper place.,Conscientiousness,-1
+29,Get upset easily.,Neuroticism,1
+30,Do not have a good imagination.,Openness,-1
+31,Talk to a lot of different people at parties.,Extraversion,1
+32,Am not really interested in others.,Agreeableness,-1
+33,Like order.,Conscientiousness,1
+34,Change my mood a lot.,Neuroticism,1
+35,Am quick to understand things.,Openness,1
+36,Don't like to draw attention to myself.,Extraversion,-1
+37,Take time out for others.,Agreeableness,1
+38,Shirk my duties.,Conscientiousness,-1
+39,Have frequent mood swings.,Neuroticism,1
+40,Use difficult words.,Openness,1
+41,Don't mind being the center of attention.,Extraversion,1
+42,Feel others' emotions.,Agreeableness,1
+43,Follow a schedule.,Conscientiousness,1
+44,Get irritated easily.,Neuroticism,1
+45,Spend time reflecting on things.,Openness,1
+46,Am quiet around strangers.,Extraversion,-1
+47,Make people feel at ease.,Agreeableness,1
+48,Am exacting in my work.,Conscientiousness,1
+49,Often feel blue.,Neuroticism,1
+50,Am full of ideas.,Openness,1

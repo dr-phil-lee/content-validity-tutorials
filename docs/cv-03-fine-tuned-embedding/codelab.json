@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T07:53:12-05:00",
+  "id": "cv-03-fine-tuned-embedding",
+  "duration": 42,
+  "title": "Content Validity with a Fine-Tuned Embedding Model",
+  "summary": "Assess the content validity of Big Five personality items with a sentence-embedding model fine-tuned on personality items.",
+  "source": "codelabs/03-fine-tuned-embedding.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "content-validity",
+    "nlp",
+    "embeddings"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/",
+  "url": "cv-03-fine-tuned-embedding"
+}

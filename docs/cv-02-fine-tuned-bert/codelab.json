@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T07:53:12-05:00",
+  "id": "cv-02-fine-tuned-bert",
+  "duration": 57,
+  "title": "Content Validity with a Fine-Tuned BERT Classifier",
+  "summary": "Assess the content validity of Big Five personality items with a BERT-type classifier fine-tuned on personality items.",
+  "source": "codelabs/02-fine-tuned-bert.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "content-validity",
+    "nlp",
+    "classification"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/",
+  "url": "cv-02-fine-tuned-bert"
+}

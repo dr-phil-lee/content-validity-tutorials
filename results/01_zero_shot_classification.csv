@@ -1,0 +1,51 @@
+item_id,item,construct,keying,assigned,correct,correspondence,distinctiveness,margin,method,model
+1,Am the life of the party.,Extraversion,1,Extraversion,True,0.9285590648651123,0.9106988243293017,0.8924977891147137,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+2,Feel little concern for others.,Agreeableness,-1,Openness,False,0.1572614163160324,-0.05342322960495949,-0.1645740121603012,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.9284788966178894,0.9105986123904586,0.8969601169228554,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,0.9958332180976868,0.994791497127153,0.9941653945716098,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.4822644591331482,0.35283058043569326,0.2545160949230194,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+6,Don't talk a lot.,Extraversion,-1,Neuroticism,False,0.05931335687637329,-0.1758582964539528,-0.25039955973625183,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+7,Am interested in people.,Agreeableness,1,Extraversion,False,0.2432858794927597,0.054107348434627056,-0.25551779568195343,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+8,Leave my belongings around.,Conscientiousness,-1,Openness,False,0.1923576444387436,-0.009552935138344765,-0.17597226798534393,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+9,Am relaxed most of the time.,Neuroticism,-1,Openness,False,0.10006891191005707,-0.12491385079920292,-0.32058195769786835,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.744354784488678,0.6804434871301055,0.6434833407402039,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.7773541212081909,0.7216926328837872,0.6906981691718102,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+12,Insult people.,Agreeableness,-1,Neuroticism,False,0.07731200754642487,-0.1533600054681301,-0.23702995479106903,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.4883503019809723,0.3604378644376993,0.15716451406478882,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+14,Worry about things.,Neuroticism,1,Neuroticism,True,0.9816536903381348,0.9770670947909821,0.9655745793133974,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+15,Have a vivid imagination.,Openness,1,Openness,True,0.9487441778182983,0.9359302226221189,0.9199998248368502,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+16,Keep in the background.,Extraversion,-1,Openness,False,0.014301118440926075,-0.23212360870093107,-0.36081096809357405,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,0.9875169992446899,0.9843962323502637,0.9830122613348067,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+18,Make a mess of things.,Conscientiousness,-1,Openness,False,0.007046810816973448,-0.24119148356840014,-0.6383221228606999,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.2850102484226227,0.10626280307769775,0.015267044305801392,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.8112248182296753,0.7640310237184167,0.7368578165769577,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+21,Start conversations.,Extraversion,1,Extraversion,True,0.944433331489563,0.9305416502174921,0.9119127318263054,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+22,Am not interested in other people's problems.,Agreeableness,-1,Openness,False,0.08434972912073135,-0.1445628423243761,-0.3277216777205467,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.8946495056152344,0.8683118808548898,0.8515696562826633,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,0.9344339370727539,0.9180424197111279,0.9095837473869324,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+25,Have excellent ideas.,Openness,1,Openness,True,0.9673205018043518,0.959150627895724,0.9525864962488413,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+26,Have little to say.,Extraversion,-1,Openness,False,0.05604444071650505,-0.1799444481730461,-0.3159746117889881,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.9767209887504578,0.9709012549719773,0.9648859109729528,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Openness,False,0.1074211522936821,-0.11572356894612312,-0.2919026091694832,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,0.9861694574356079,0.9827118123648688,0.9807635615579784,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.48858562111854553,0.36073201708495617,0.2705508917570114,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.9671747088432312,0.9589683694648556,0.9538817349821329,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+32,Am not really interested in others.,Agreeableness,-1,Neuroticism,False,0.1915130913257599,-0.010608639568090439,-0.14414748549461365,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.9313694834709167,0.9142118457239121,0.9002271499484777,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.9465762972831726,0.9332203818485141,0.9267961569130421,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+35,Am quick to understand things.,Openness,1,Openness,True,0.4884220063686371,0.36052751168608665,0.203467458486557,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+36,Don't like to draw attention to myself.,Extraversion,-1,Openness,False,0.11357395350933075,-0.10803255811333656,-0.15671055018901825,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.9020128846168518,0.8775161108933389,0.8489730916917324,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+38,Shirk my duties.,Conscientiousness,-1,Openness,False,0.0579625703394413,-0.17754678800702095,-0.4670806787908077,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,0.9748740196228027,0.9685925490921363,0.9642601702362299,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+40,Use difficult words.,Openness,1,Openness,True,0.5447808504104614,0.4309760555624962,0.3758101463317871,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+41,Don't mind being the center of attention.,Extraversion,1,Extraversion,True,0.9441084861755371,0.9301356065552682,0.9185662977397442,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.8843016624450684,0.8553770564030856,0.8216548413038254,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.9515001177787781,0.9393751483876258,0.9291847012937069,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,0.9716408252716064,0.9645510258269496,0.9575593043118715,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.40944522619247437,0.2618065234273672,0.09014037251472473,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+46,Am quiet around strangers.,Extraversion,-1,Agreeableness,False,0.042123254388570786,-0.19734593853354454,-0.3079419173300266,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.695671021938324,0.6195887926733121,0.42078453302383423,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.9066073894500732,0.8832592272665352,0.87812739610672,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,0.7377464771270752,0.6721830959431827,0.6167768761515617,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0
+50,Am full of ideas.,Openness,1,Openness,True,0.9682368636131287,0.9602960910997353,0.954061271622777,zero_shot_classification,MoritzLaurer/deberta-v3-base-zeroshot-v2.0

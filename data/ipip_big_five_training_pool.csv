@@ -1,0 +1,519 @@
+item,construct,keying,facet,instrument
+Act without thinking.,Conscientiousness,-1,Cautiousness,NEO
+Adapt easily to new situations.,Neuroticism,-1,Anxiety,NEO
+Am able to control my cravings.,Neuroticism,-1,Immoderation,NEO
+Am able to stand up for myself.,Neuroticism,-1,Self-consciousness,NEO
+Am afraid that I will do the wrong thing.,Neuroticism,1,Self-consciousness,NEO
+Am calm even in tense situations.,Neuroticism,-1,Vulnerability,NEO
+Am concerned about others.,Agreeableness,1,Altruism,NEO
+Am easily intimidated.,Neuroticism,1,Self-consciousness,NEO
+Am easy to satisfy.,Agreeableness,1,Cooperation,NEO
+Am indifferent to the feelings of others.,Agreeableness,-1,Altruism,NEO
+Am not bothered by difficult social situations.,Neuroticism,-1,Self-consciousness,NEO
+Am not easily amused.,Extraversion,-1,Cheerfulness,NEO
+Am often down in the dumps.,Neuroticism,1,Depression,NEO
+Am often in a bad mood.,Neuroticism,1,Anger,NEO
+Am passionate about causes.,Openness,1,Emotionality,NEO
+Am very pleased with myself.,Neuroticism,-1,Depression,NEO
+Am wary of others.,Agreeableness,-1,Trust,NEO
+Amuse my friends.,Extraversion,1,Cheerfulness,NEO
+Anticipate the needs of others.,Agreeableness,1,Altruism,NEO
+Avoid mistakes.,Conscientiousness,1,Cautiousness,NEO
+Become overwhelmed by events.,Neuroticism,1,Vulnerability,NEO
+Believe in one true religion.,Openness,-1,Liberalism,NEO
+Believe that others have good intentions.,Agreeableness,1,Trust,NEO
+Believe that people are basically moral.,Agreeableness,1,Trust,NEO
+Believe that people are essentially evil.,Agreeableness,-1,Trust,NEO
+Believe that there is no absolute right or wrong.,Openness,1,Liberalism,NEO
+Break my promises.,Conscientiousness,-1,Dutifulness,NEO
+Can't stand weak people.,Agreeableness,-1,Sympathy,NEO
+Carry out my plans.,Conscientiousness,1,Self-discipline,NEO
+Cheat to get ahead.,Agreeableness,-1,Morality,NEO
+Choose my words with care.,Conscientiousness,1,Cautiousness,NEO
+Come up with good solutions.,Conscientiousness,1,Self-efficacy,NEO
+Complete tasks successfully.,Conscientiousness,1,Self-efficacy,NEO
+Contradict others.,Agreeableness,-1,Cooperation,NEO
+Demand quality.,Conscientiousness,1,Achievement-striving,NEO
+Dislike being the center of attention.,Agreeableness,1,Modesty/Humility,NEO
+Dislike loud music.,Extraversion,-1,Excitement-seeking,NEO
+Dislike new foods.,Openness,-1,Adventurousness,NEO
+Do things according to a plan.,Conscientiousness,1,Orderliness,NEO
+Do things I later regret.,Neuroticism,1,Immoderation,NEO
+Don't know why I do some of the things I do.,Neuroticism,1,Immoderation,NEO
+Don't like the idea of change.,Openness,-1,Adventurousness,NEO
+Don't see the consequences of things.,Conscientiousness,-1,Self-efficacy,NEO
+Easily resist temptations.,Neuroticism,-1,Immoderation,NEO
+Enjoy being part of a group.,Extraversion,1,Gregariousness,NEO
+Enjoy being part of a loud crowd.,Extraversion,1,Excitement-seeking,NEO
+Enjoy examining myself and my life.,Openness,1,Emotionality,NEO
+Express childlike joy.,Extraversion,1,Cheerfulness,NEO
+Fear for the worst.,Neuroticism,1,Anxiety,NEO
+Feel comfortable with myself.,Neuroticism,-1,Depression,NEO
+Feel desperate.,Neuroticism,1,Depression,NEO
+Feel that I'm unable to deal with things.,Neuroticism,1,Vulnerability,NEO
+Feel that my life lacks direction.,Neuroticism,1,Depression,NEO
+Get back at others.,Agreeableness,-1,Cooperation,NEO
+Get caught up in my problems.,Neuroticism,1,Anxiety,NEO
+Get others to do my duties.,Conscientiousness,-1,Dutifulness,NEO
+Get overwhelmed by emotions.,Neuroticism,1,Vulnerability,NEO
+Go on binges.,Neuroticism,1,Immoderation,NEO
+Go straight for the goal.,Conscientiousness,1,Achievement-striving,NEO
+Handle tasks smoothly.,Conscientiousness,1,Self-efficacy,NEO
+Have a good word for everyone.,Agreeableness,1,Altruism,NEO
+Have a high opinion of myself.,Agreeableness,-1,Modesty/Humility,NEO
+Have a lot of fun.,Extraversion,1,Cheerfulness,NEO
+Have a low opinion of myself.,Neuroticism,1,Depression,NEO
+Have a sharp tongue.,Agreeableness,-1,Cooperation,NEO
+Have difficulty imagining things.,Openness,-1,Imagination,NEO
+Have difficulty starting tasks.,Conscientiousness,-1,Self-discipline,NEO
+Have little to contribute.,Conscientiousness,-1,Self-efficacy,NEO
+Hold a grudge.,Agreeableness,-1,Cooperation,NEO
+Indulge in my fantasies.,Openness,1,Imagination,NEO
+Interested in many things.,Openness,1,Adventurousness,NEO
+Involve others in what I am doing.,Extraversion,1,Gregariousness,NEO
+Keep my cool.,Neuroticism,-1,Anger,NEO
+Keep my promises.,Conscientiousness,1,Dutifulness,NEO
+Know how to cope.,Neuroticism,-1,Vulnerability,NEO
+Know how to get things done.,Conscientiousness,1,Self-efficacy,NEO
+Laugh aloud.,Extraversion,1,Cheerfulness,NEO
+Laugh my way through life.,Extraversion,1,Cheerfulness,NEO
+Let things proceed at their own pace.,Extraversion,-1,Activity-Level,NEO
+Like a leisurely lifestyle.,Extraversion,-1,Activity-Level,NEO
+Like to begin new things.,Openness,1,Adventurousness,NEO
+Like to take it easy.,Extraversion,-1,Activity-Level,NEO
+Like to take my time.,Extraversion,-1,Activity-Level,NEO
+Look down on others.,Agreeableness,-1,Altruism,NEO
+Lose my temper.,Neuroticism,1,Anger,NEO
+Love action.,Extraversion,1,Excitement-seeking,NEO
+Love excitement.,Extraversion,1,Excitement-seeking,NEO
+Love flowers.,Openness,1,Aesthetic Appreciation/Artistic Interests,NEO
+Love life.,Extraversion,1,Cheerfulness,NEO
+Love to eat.,Neuroticism,1,Immoderation,NEO
+Love to help others.,Agreeableness,1,Altruism,NEO
+Make people feel uncomfortable.,Agreeableness,-1,Altruism,NEO
+Make people feel welcome.,Agreeableness,1,Altruism,NEO
+Make rash decisions.,Conscientiousness,-1,Cautiousness,NEO
+Misjudge situations.,Conscientiousness,-1,Self-efficacy,NEO
+Misrepresent the facts.,Conscientiousness,-1,Dutifulness,NEO
+Need a push to get started.,Conscientiousness,-1,Self-discipline,NEO
+Obstruct others' plans.,Agreeableness,-1,Morality,NEO
+Often eat too much.,Neuroticism,1,Immoderation,NEO
+Panic easily.,Neuroticism,1,Vulnerability,NEO
+Pay my bills on time.,Conscientiousness,1,Dutifulness,NEO
+Postpone decisions.,Conscientiousness,-1,Self-discipline,NEO
+Prefer to stick with things that I know.,Openness,-1,Adventurousness,NEO
+Prefer variety to routine.,Openness,1,Adventurousness,NEO
+Pretend to be concerned for others.,Agreeableness,-1,Morality,NEO
+Put little time and effort into my work.,Conscientiousness,-1,Achievement-striving,NEO
+Put people under pressure.,Agreeableness,-1,Morality,NEO
+Radiate joy.,Extraversion,1,Cheerfulness,NEO
+Rarely complain.,Neuroticism,-1,Anger,NEO
+Rarely overindulge.,Neuroticism,-1,Immoderation,NEO
+React quickly.,Extraversion,1,Activity-Level,NEO
+React slowly.,Extraversion,-1,Activity-Level,NEO
+Readily overcome setbacks.,Neuroticism,-1,Vulnerability,NEO
+Remain calm under pressure.,Neuroticism,-1,Vulnerability,NEO
+Rush into things.,Conscientiousness,-1,Cautiousness,NEO
+Seek adventure.,Extraversion,1,Excitement-seeking,NEO
+Seek quiet.,Extraversion,-1,Gregariousness,NEO
+Seek to influence others.,Extraversion,1,Assertiveness,NEO
+Seldom get mad.,Neuroticism,-1,Anger,NEO
+Seldom joke around.,Extraversion,-1,Cheerfulness,NEO
+Seldom toot my own horn.,Agreeableness,1,Modesty/Humility,NEO
+Set high standards for myself and others.,Conscientiousness,1,Achievement-striving,NEO
+Start tasks right away.,Conscientiousness,1,Self-discipline,NEO
+Stick to my chosen path.,Conscientiousness,1,Cautiousness,NEO
+Stumble over my words.,Neuroticism,1,Self-consciousness,NEO
+Suffer from others' sorrows.,Agreeableness,1,Sympathy,NEO
+Take advantage of others.,Agreeableness,-1,Morality,NEO
+Take no time for others.,Agreeableness,-1,Altruism,NEO
+Tell the truth.,Conscientiousness,1,Dutifulness,NEO
+Think highly of myself.,Agreeableness,-1,Modesty/Humility,NEO
+Think that all will be well.,Agreeableness,1,Trust,NEO
+Try to understand myself.,Openness,1,Emotionality,NEO
+Turn my back on others.,Agreeableness,-1,Altruism,NEO
+Use flattery to get ahead.,Agreeableness,-1,Morality,NEO
+Use others for my own ends.,Agreeableness,-1,Morality,NEO
+Value cooperation over competition.,Agreeableness,1,Sympathy,NEO
+Want everything to be just right.,Conscientiousness,1,Orderliness,NEO
+Willing to try anything once.,Extraversion,1,Excitement-seeking,NEO
+Would never go hang gliding or bungee jumping.,Extraversion,-1,Excitement-seeking,NEO
+Yell at people.,Agreeableness,-1,Cooperation,NEO
+Am not easily frustrated.,Neuroticism,-1,Neuroticism,NEO5-20
+Am not interested in theoretical discussions.,Openness,-1,Openness To Experience,NEO5-20
+Am out for my own personal gain.,Agreeableness,-1,Agreeableness,NEO5-20
+Avoid contacts with others.,Extraversion,-1,Extraversion,NEO5-20
+Avoid philosophical discussions.,Openness,-1,Openness To Experience,NEO5-20
+Believe in the importance of art.,Openness,1,Openness To Experience,NEO5-20
+Believe that I am better than others.,Agreeableness,-1,Agreeableness,NEO5-20
+Believe that too much tax money goes to support artists.,Openness,-1,Openness To Experience,NEO5-20
+Can say things beautifully.,Openness,1,Openness To Experience,NEO5-20
+Carry the conversation to a higher level.,Openness,1,Openness To Experience,NEO5-20
+Cheer people up.,Extraversion,1,Extraversion,NEO5-20
+Cut others to pieces.,Agreeableness,-1,Agreeableness,NEO5-20
+Dislike myself.,Neuroticism,1,Neuroticism,NEO5-20
+Do just enough work to get by.,Conscientiousness,-1,Conscientiousness,NEO5-20
+Do not enjoy going to art museums.,Openness,-1,Openness To Experience,NEO5-20
+Do not like art.,Openness,-1,Openness To Experience,NEO5-20
+Do not like poetry.,Openness,-1,Openness To Experience,NEO5-20
+Don't put my mind on the task at hand.,Conscientiousness,-1,Conscientiousness,NEO5-20
+Don't see things through.,Conscientiousness,-1,Conscientiousness,NEO5-20
+Enjoy hearing new ideas.,Openness,1,Openness To Experience,NEO5-20
+Enjoy thinking about things.,Openness,1,Openness To Experience,NEO5-20
+Enjoy wild flights of fantasy.,Openness,1,Openness To Experience,NEO5-20
+Finish what I start.,Conscientiousness,1,Conscientiousness,NEO5-20
+Follow through with my plans.,Conscientiousness,1,Conscientiousness,NEO5-20
+Get excited by new ideas.,Openness,1,Openness To Experience,NEO5-20
+Keep others at a distance.,Extraversion,-1,Extraversion,NEO5-20
+Leave things unfinished.,Conscientiousness,-1,Conscientiousness,NEO5-20
+Mess things up.,Conscientiousness,-1,Conscientiousness,NEO5-20
+Rarely look for a deeper meaning in things.,Openness,-1,Openness To Experience,NEO5-20
+Respect others.,Agreeableness,1,Agreeableness,NEO5-20
+Retreat from others.,Extraversion,-1,Extraversion,NEO5-20
+Suspect hidden motives in others.,Agreeableness,-1,Agreeableness,NEO5-20
+Tend to vote for conservative political candidates.,Openness,-1,Openness To Experience,NEO5-20
+Tend to vote for liberal political candidates.,Openness,1,Openness To Experience,NEO5-20
+Treat all people equally.,Agreeableness,1,Agreeableness,NEO5-20
+Trust what people say.,Agreeableness,1,Agreeableness,NEO5-20
+Warm up quickly to others.,Extraversion,1,Extraversion,NEO5-20
+Am a very private person.,Extraversion,-1,Extraversion,BFAS-20
+Am good at many things.,Openness,1,Intellect,BFAS-20
+Am on good terms with nearly everyone.,Agreeableness,1,Agreeableness,BFAS-20
+Bottle up my feelings.,Extraversion,-1,Extraversion,BFAS-20
+Catch on to things quickly.,Openness,1,Intellect,BFAS-20
+Continue until everything is perfect.,Conscientiousness,1,Conscientiousness,BFAS-20
+Feel at ease with people.,Extraversion,1,Extraversion,BFAS-20
+Feel threatened easily.,Neuroticism,1,Emotional Stability,BFAS-20
+Find it difficult to get down to work.,Conscientiousness,-1,Conscientiousness,BFAS-20
+Get angry easily.,Neuroticism,1,Emotional Stability,BFAS-20
+Grumble about things.,Neuroticism,1,Emotional Stability,BFAS-20
+Inquire about others' well-being.,Agreeableness,1,Agreeableness,BFAS-20
+Know how to captivate people.,Extraversion,1,Extraversion,BFAS-20
+Know how to comfort others.,Agreeableness,1,Agreeableness,BFAS-20
+Leave a mess in my room.,Conscientiousness,-1,Conscientiousness,BFAS-20
+Like to tidy up.,Conscientiousness,1,Conscientiousness,BFAS-20
+Love children.,Agreeableness,1,Agreeableness,BFAS-20
+Love to read challenging material.,Openness,1,Intellect,BFAS-20
+Love to think up new ways of doing things.,Openness,1,Intellect,BFAS-20
+Make plans and stick to them.,Conscientiousness,1,Conscientiousness,BFAS-20
+Often feel uncomfortable around others.,Extraversion,-1,Extraversion,BFAS-20
+Rarely get irritated.,Neuroticism,-1,Emotional Stability,BFAS-20
+Show my gratitude.,Agreeableness,1,Agreeableness,BFAS-20
+Take offense easily.,Neuroticism,1,Emotional Stability,BFAS-20
+Think of others first.,Agreeableness,1,Agreeableness,BFAS-20
+Wait for others to lead the way.,Extraversion,-1,Extraversion,BFAS-20
+Waste my time.,Conscientiousness,-1,Conscientiousness,BFAS-20
+Am not easily bothered by things.,Neuroticism,-1,Emotional Stability,7FACTOR
+Am open about my feelings.,Extraversion,1,Extraversion,7FACTOR
+Avoid difficult reading material.,Openness,-1,Intellect,7FACTOR
+Believe laws should be strictly enforced.,Conscientiousness,1,Conscientiousness,7FACTOR
+Do crazy things.,Conscientiousness,-1,Conscientiousness,7FACTOR
+Do things by the book.,Conscientiousness,1,Conscientiousness,7FACTOR
+Do things in a half-way manner.,Conscientiousness,-1,Conscientiousness,7FACTOR
+Find fault with everything.,Agreeableness,-1,Agreeableness,7FACTOR
+Have difficulty expressing my feelings.,Extraversion,-1,Extraversion,7FACTOR
+Hold back my opinions.,Extraversion,-1,Extraversion,7FACTOR
+Jump into things without thinking.,Conscientiousness,-1,Conscientiousness,7FACTOR
+Make friends easily.,Extraversion,1,Extraversion,7FACTOR
+Never at a loss for words.,Extraversion,1,Extraversion,7FACTOR
+Quick to understand things.,Openness,1,Intellect,7FACTOR
+Speak softly.,Extraversion,-1,Extraversion,7FACTOR
+Take charge.,Extraversion,1,Extraversion,7FACTOR
+Take things as they come.,Neuroticism,-1,Emotional Stability,7FACTOR
+Try to avoid complex people.,Openness,-1,Intellect,7FACTOR
+Will not probe deeply into a subject.,Openness,-1,Intellect,7FACTOR
+Always know what I am doing.,Conscientiousness,1,Industriousness/Perseverance/Persistence,BFAS
+Am a person whose moods go up and down easily.,Neuroticism,1,Neuroticism,BFAS
+Am afraid of many things.,Neuroticism,1,Neuroticism,BFAS
+Am easily discouraged.,Neuroticism,1,Neuroticism,BFAS
+Am easily distracted.,Conscientiousness,-1,Industriousness/Perseverance/Persistence,BFAS
+Am filled with doubts about things.,Neuroticism,1,Neuroticism,BFAS
+Am not a very enthusiastic person.,Extraversion,-1,Vitality/Enthusiasm/Zest,BFAS
+Am not easily annoyed.,Neuroticism,-1,Neuroticism,BFAS
+Am the first to act.,Extraversion,1,Assertiveness,BFAS
+Can be stirred up easily.,Neuroticism,1,Neuroticism,BFAS
+Can handle a lot of information.,Openness,1,Intellectual Openness,BFAS
+Can talk others into doing things.,Extraversion,1,Assertiveness,BFAS
+Can’t be bothered with other’s needs.,Agreeableness,-1,Compassion,BFAS
+Do not have an assertive personality.,Extraversion,-1,Assertiveness,BFAS
+Don’t have a soft side.,Agreeableness,-1,Compassion,BFAS
+Enjoy the beauty of nature.,Openness,1,Intellectual Openness,BFAS
+Formulate ideas clearly.,Openness,1,Intellectual Openness,BFAS
+Get deeply immersed in music.,Openness,1,Intellectual Openness,BFAS
+Get easily agitated.,Neuroticism,1,Neuroticism,BFAS
+Get things done quickly.,Conscientiousness,1,Industriousness/Perseverance/Persistence,BFAS
+Have a strong personality.,Extraversion,1,Assertiveness,BFAS
+Keep my emotions under control.,Neuroticism,-1,Neuroticism,BFAS
+Keep things tidy.,Conscientiousness,1,Orderliness,BFAS
+Lack the talent for influencing people.,Extraversion,-1,Assertiveness,BFAS
+Laugh a lot.,Extraversion,1,Vitality/Enthusiasm/Zest,BFAS
+Learn things slowly.,Openness,-1,Intellectual Openness,BFAS
+Like to do things for others.,Agreeableness,1,Compassion,BFAS
+Like to solve complex problems.,Openness,1,Intellectual Openness,BFAS
+Need a creative outlet.,Openness,1,Intellectual Openness,BFAS
+Rarely feel depressed.,Neuroticism,-1,Neuroticism,BFAS
+Rarely get caught up in the excitement.,Extraversion,-1,Vitality/Enthusiasm/Zest,BFAS
+Rarely lose my composure.,Neuroticism,-1,Neuroticism,BFAS
+Reveal little about myself.,Extraversion,-1,Vitality/Enthusiasm/Zest,BFAS
+See beauty in things that others might not notice.,Openness,1,Intellectual Openness,BFAS
+See myself as a good leader.,Extraversion,1,Assertiveness,BFAS
+Seldom daydream.,Openness,-1,Intellectual Openness,BFAS
+Seldom get lost in thought.,Openness,-1,Intellectual Openness,BFAS
+Seldom notice the emotional aspects of paintings and pictures.,Openness,-1,Intellectual Openness,BFAS
+Show my feelings when I'm happy.,Extraversion,1,Vitality/Enthusiasm/Zest,BFAS
+Take an interest in other people’s lives.,Agreeableness,1,Compassion,BFAS
+Think quickly.,Openness,1,Intellectual Openness,BFAS
+Want every detail taken care of.,Conscientiousness,1,Orderliness,BFAS
+Accept people as they are.,Neuroticism,-1,Calmness,AB5C
+Accomplish my work on time.,Conscientiousness,1,Conscientiousness,AB5C
+Act at the expense of others.,Agreeableness,-1,Morality,AB5C
+Act comfortably with others.,Extraversion,1,Friendliness,AB5C
+Am a creature of habit.,Neuroticism,1,Cool-headedness,AB5C
+Am able to find out things by myself.,Openness,1,Quickness,AB5C
+Am always busy.,Extraversion,1,Assertiveness,AB5C
+Am always in the same mood.,Neuroticism,-1,Tranquility,AB5C
+Am attached to conventional ways.,Neuroticism,1,Cool-headedness,AB5C
+Am careful to avoid making mistakes.,Conscientiousness,1,Conscientiousness,AB5C
+Am deeply moved by others' misfortunes.,Agreeableness,1,Sympathy,AB5C
+Am easily confused.,Neuroticism,1,Toughness,AB5C
+Am easily excited.,Neuroticism,1,Impulse-Control,AB5C
+Am easily frightened.,Neuroticism,1,Toughness,AB5C
+Am easily hurt.,Neuroticism,1,Toughness,AB5C
+Am easily moved to tears.,Neuroticism,1,Imperturbability,AB5C
+Am easily offended.,Neuroticism,1,Toughness,AB5C
+Am easily talked into doing silly things.,Conscientiousness,-1,Cautiousness,AB5C
+Am guided by my moods.,Neuroticism,1,Moderation,AB5C
+Am hard to satisfy.,Agreeableness,-1,Pleasantness,AB5C
+Am not afraid of providing criticism.,Extraversion,1,Provocativeness,AB5C
+Am not as strict as I should be.,Conscientiousness,-1,Rationality,AB5C
+Am not bothered by disorder.,Conscientiousness,-1,Perfectionism,AB5C
+Am not bothered by messy people.,Conscientiousness,-1,Perfectionism,AB5C
+Am not disturbed by events.,Neuroticism,-1,Tranquility,AB5C
+Am not easily distracted.,Conscientiousness,1,Purposefulness,AB5C
+Am not easily stirred.,Neuroticism,-1,Tranquility,AB5C
+Am not highly motivated to succeed.,Extraversion,-1,Assertiveness,AB5C
+Am not in touch with my feelings.,Agreeableness,-1,Empathy,AB5C
+Am not interested in speculating about things.,Openness,-1,Creativity/Originality,AB5C
+Am not sure where my life is going.,Neuroticism,1,Moderation,AB5C
+Am often late to work.,Conscientiousness,-1,Conscientiousness,AB5C
+Am open about myself to others.,Extraversion,1,Self-disclosure,AB5C
+Am quick to judge others.,Agreeableness,-1,Pleasantness,AB5C
+Am swayed by my emotions.,Neuroticism,1,Tranquility,AB5C
+Amuse myself easily.,Extraversion,-1,Sociability,AB5C
+Appreciate good manners.,Conscientiousness,1,Dutifulness,AB5C
+Appreciate the viewpoints of others.,Agreeableness,1,Understanding,AB5C
+Ask questions that nobody else does.,Openness,1,Creativity/Originality,AB5C
+Automatically take charge.,Extraversion,1,Assertiveness,AB5C
+Barge in on conversations.,Neuroticism,1,Impulse-Control,AB5C
+Behave properly.,Conscientiousness,1,Dutifulness,AB5C
+Believe crying helps me feel better.,Agreeableness,1,Tenderness,AB5C
+Believe in a logical answer for everything.,Conscientiousness,1,Rationality,AB5C
+Believe only in myself.,Agreeableness,-1,Nurturance,AB5C
+Believe people should fend for themselves.,Agreeableness,-1,Sympathy,AB5C
+Blurt out whatever comes into my mind.,Neuroticism,1,Impulse-Control,AB5C
+Boast about my virtues.,Extraversion,1,Provocativeness,AB5C
+Burst into tears.,Neuroticism,1,Imperturbability,AB5C
+Can easily link facts together.,Openness,1,Creativity/Originality,AB5C
+Can easily push myself forward.,Extraversion,1,Assertiveness,AB5C
+Can stand criticism.,Neuroticism,-1,Toughness,AB5C
+Can take strong measures.,Extraversion,1,Provocativeness,AB5C
+Can't come up with new ideas.,Openness,-1,Ingenuity,AB5C
+Can't concentrate.,Neuroticism,1,Moderation,AB5C
+Can't do without the company of others.,Extraversion,1,Sociability,AB5C
+Can't stand being alone.,Openness,-1,Introspection/Private Self-Consciousness,AB5C
+Can't stand being contradicted.,Neuroticism,1,Cool-headedness,AB5C
+Challenge others' points of view.,Openness,1,Creativity/Originality,AB5C
+Check over my work.,Conscientiousness,1,Dutifulness,AB5C
+Cherish mementos.,Agreeableness,1,Tenderness,AB5C
+Come straight to the point.,Conscientiousness,1,Rationality,AB5C
+Come up with a solution right away.,Extraversion,1,Assertiveness,AB5C
+Come up with bold plans.,Openness,1,Ingenuity,AB5C
+Comment loudly about others.,Agreeableness,-1,Cooperation,AB5C
+Consider myself an average person.,Openness,-1,Creativity/Originality,AB5C
+Criticize others' shortcomings.,Agreeableness,-1,Pleasantness,AB5C
+Cry during movies.,Neuroticism,1,Imperturbability,AB5C
+Cry easily.,Neuroticism,1,Imperturbability,AB5C
+Dare to say anything.,Extraversion,1,Provocativeness,AB5C
+Demand a lot from others.,Agreeableness,-1,Sympathy,AB5C
+Demand attention.,Neuroticism,1,Impulse-Control,AB5C
+Demand obedience.,Neuroticism,1,Cool-headedness,AB5C
+Demand perfection in others.,Conscientiousness,1,Perfectionism,AB5C
+Demand to be the center of interest.,Extraversion,1,Talkativeness,AB5C
+Detect mistakes.,Conscientiousness,1,Organization,AB5C
+Disclose my intimate thoughts.,Extraversion,1,Self-disclosure,AB5C
+Dislike imperfect work.,Conscientiousness,1,Rationality,AB5C
+Dislike learning.,Openness,-1,Intellect,AB5C
+Dislike neighbors living too close.,Extraversion,-1,Sociability,AB5C
+Dislike routine.,Conscientiousness,-1,Orderliness,AB5C
+Disregard rules.,Conscientiousness,-1,Dutifulness,AB5C
+Do a lot in my spare time.,Extraversion,1,Assertiveness,AB5C
+Do dangerous things.,Agreeableness,-1,Cooperation,AB5C
+Do improper things.,Conscientiousness,-1,Dutifulness,AB5C
+Do most of the talking.,Extraversion,1,Talkativeness,AB5C
+Do not enjoy watching dance performances.,Openness,-1,Reflection,AB5C
+Do not like concerts.,Openness,-1,Reflection,AB5C
+Do not plan ahead.,Conscientiousness,-1,Conscientiousness,AB5C
+Do the opposite of what is asked.,Conscientiousness,-1,Dutifulness,AB5C
+Do things at my own pace.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Do things at the last minute.,Conscientiousness,-1,Purposefulness,AB5C
+Do things in a logical order.,Conscientiousness,1,Rationality,AB5C
+Don't call people just to talk.,Agreeableness,-1,Tenderness,AB5C
+Don't care about dressing nicely.,Agreeableness,-1,Tenderness,AB5C
+Don't care about rules.,Agreeableness,-1,Morality,AB5C
+Don't fall for sob stories.,Agreeableness,-1,Sympathy,AB5C
+Don't get excited about things.,Agreeableness,-1,Tenderness,AB5C
+Don't like crowded events.,Extraversion,-1,Sociability,AB5C
+Don't like to ponder over things.,Openness,-1,Introspection/Private Self-Consciousness,AB5C
+Don't lose my head.,Neuroticism,-1,Toughness,AB5C
+Don't mind eating alone.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Don't pay attention.,Conscientiousness,-1,Organization,AB5C
+Don't think laws apply to me.,Conscientiousness,-1,Dutifulness,AB5C
+Enjoy being on the go.,Extraversion,1,Sociability,AB5C
+Enjoy contemplation.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Enjoy crude jokes.,Agreeableness,-1,Cooperation,AB5C
+Enjoy discussing movies and books with others.,Openness,1,Reflection,AB5C
+Enjoy my privacy.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Enjoy silence.,Extraversion,-1,Sociability,AB5C
+Enjoy spending time by myself.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Expect dedicated work from others.,Conscientiousness,1,Perfectionism,AB5C
+Express myself easily.,Extraversion,1,Leadership,AB5C
+Feel crushed by setbacks.,Neuroticism,1,Toughness,AB5C
+Feel sympathy for those who are worse off than myself.,Agreeableness,1,Sympathy,AB5C
+Find it hard to forgive others.,Agreeableness,-1,Pleasantness,AB5C
+Follow directions.,Conscientiousness,1,Dutifulness,AB5C
+Follow through on my commitments.,Conscientiousness,1,Organization,AB5C
+Frequently forget to do things.,Conscientiousness,-1,Efficiency,AB5C
+Get a head start on others.,Conscientiousness,1,Rationality,AB5C
+Get furious.,Neuroticism,1,Calmness,AB5C
+Get out of control.,Neuroticism,1,Moderation,AB5C
+Get to work at once.,Conscientiousness,1,Purposefulness,AB5C
+Give up easily.,Extraversion,-1,Poise,AB5C
+Go my own way.,Extraversion,-1,Sociability,AB5C
+Go out of my way for others.,Agreeableness,1,Nurturance,AB5C
+Have a point of view all my own.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Have an eye for detail.,Conscientiousness,1,Organization,AB5C
+Have crying fits.,Neuroticism,1,Imperturbability,AB5C
+Have days when I'm mad at the world.,Neuroticism,1,Calmness,AB5C
+Have no sympathy for criminals.,Conscientiousness,1,Rationality,AB5C
+Impose my will on others.,Agreeableness,-1,Cooperation,AB5C
+Joke around a lot.,Extraversion,1,Self-disclosure,AB5C
+Keep a sharp eye on others' work.,Conscientiousness,1,Perfectionism,AB5C
+Keep my checkbook balanced.,Conscientiousness,1,Conscientiousness,AB5C
+Keep my thoughts to myself.,Extraversion,-1,Gregariousness,AB5C
+Keep myself well-groomed.,Conscientiousness,1,Dutifulness,AB5C
+Keep up an appearance.,Neuroticism,1,Cool-headedness,AB5C
+Know how to apply my knowledge.,Openness,1,Competence,AB5C
+Know no limits.,Extraversion,1,Provocativeness,AB5C
+Know what I want.,Extraversion,1,Assertiveness,AB5C
+Laugh at the slightest provocation.,Conscientiousness,-1,Cautiousness,AB5C
+Learn quickly.,Openness,1,Competence,AB5C
+Leave my work undone.,Conscientiousness,-1,Conscientiousness,AB5C
+Let my attention wander off.,Conscientiousness,-1,Rationality,AB5C
+Let myself go.,Extraversion,1,Self-disclosure,AB5C
+Let others finish what they are saying.,Neuroticism,-1,Impulse-Control,AB5C
+Let others make the decisions.,Extraversion,-1,Leadership,AB5C
+Let people pull my leg.,Conscientiousness,-1,Rationality,AB5C
+Like harmony in my life.,Agreeableness,1,Morality,AB5C
+Like music.,Openness,1,Reflection,AB5C
+Like to act on a whim.,Conscientiousness,-1,Cautiousness,AB5C
+Like to amuse others.,Extraversion,1,Self-disclosure,AB5C
+Like to attract attention.,Extraversion,1,Talkativeness,AB5C
+Like to be alone.,Extraversion,-1,Sociability,AB5C
+Like to be of service to others.,Agreeableness,1,Understanding,AB5C
+Like to get lost in thought.,Openness,1,Depth,AB5C
+Like to gossip.,Neuroticism,1,Impulse-Control,AB5C
+Like to laugh out loud.,Conscientiousness,-1,Cautiousness,AB5C
+Like to plan ahead.,Conscientiousness,1,Conscientiousness,AB5C
+Like to please others.,Agreeableness,1,Nurturance,AB5C
+Listen to my brain rather than my heart.,Agreeableness,-1,Sympathy,AB5C
+Listen to my heart rather than my brain.,Agreeableness,1,Tenderness,AB5C
+Live in a world of my own.,Openness,1,Introspection/Private Self-Consciousness,AB5C
+Look at the facts.,Openness,1,Competence,AB5C
+Look down on any weakness.,Agreeableness,-1,Sympathy,AB5C
+Look for hidden meanings in things.,Openness,1,Depth,AB5C
+Love a good fight.,Agreeableness,-1,Cooperation,AB5C
+Love beautiful things.,Openness,1,Reflection,AB5C
+Love children's movies.,Agreeableness,1,Tenderness,AB5C
+Make a lot of noise.,Extraversion,1,Talkativeness,AB5C
+Make beautiful things.,Openness,1,Reflection,AB5C
+Make enemies.,Agreeableness,-1,Nurturance,AB5C
+Make others feel good.,Agreeableness,1,Warmth,AB5C
+Make well-considered decisions.,Conscientiousness,1,Organization,AB5C
+Meet challenges.,Openness,1,Competence,AB5C
+Need a lot of time to do things.,Extraversion,-1,Assertiveness,AB5C
+Need things explained only once.,Openness,1,Competence,AB5C
+Need to understand my motives.,Openness,1,Depth,AB5C
+Neglect my duties.,Conscientiousness,-1,Conscientiousness,AB5C
+Never challenge things.,Openness,-1,Depth,AB5C
+Never stop talking.,Extraversion,1,Talkativeness,AB5C
+Often make a fuss.,Neuroticism,1,Impulse-Control,AB5C
+Often make last-minute plans.,Conscientiousness,-1,Cautiousness,AB5C
+Only talk about my own interests.,Agreeableness,-1,Morality,AB5C
+Oppose authority.,Agreeableness,-1,Nurturance,AB5C
+Overestimate my achievements.,Agreeableness,-1,Morality,AB5C
+Pay no attention to my appearance.,Conscientiousness,-1,Dutifulness,AB5C
+Play tricks on others.,Agreeableness,-1,Cooperation,AB5C
+Prefer to deal with strangers in a formal manner.,Extraversion,-1,Self-disclosure,AB5C
+Purchase only practical things.,Conscientiousness,1,Cautiousness,AB5C
+Put off unpleasant tasks.,Conscientiousness,-1,Conscientiousness,AB5C
+Quickly get the idea of things.,Openness,1,Quickness,AB5C
+Quickly think up new ideas.,Openness,1,Ingenuity,AB5C
+Rarely smile.,Agreeableness,-1,Warmth,AB5C
+React intensely.,Neuroticism,1,Impulse-Control,AB5C
+Reason logically.,Conscientiousness,1,Rationality,AB5C
+Reassure others.,Agreeableness,1,Sympathy,AB5C
+Remember my friends' birthdays.,Agreeableness,1,Tenderness,AB5C
+Respect authority.,Agreeableness,1,Morality,AB5C
+Respect others' feelings.,Agreeableness,1,Understanding,AB5C
+Respect the privacy of others.,Agreeableness,1,Morality,AB5C
+Return borrowed items.,Conscientiousness,1,Conscientiousness,AB5C
+Say inappropriate things.,Conscientiousness,-1,Dutifulness,AB5C
+Scheme against others.,Agreeableness,-1,Morality,AB5C
+See that rules are observed.,Conscientiousness,1,Orderliness,AB5C
+Seek conflict.,Agreeableness,-1,Cooperation,AB5C
+Seek explanations of things.,Openness,1,Competence,AB5C
+Seldom notice details.,Conscientiousness,-1,Organization,AB5C
+Seldom take offense.,Neuroticism,-1,Stability,AB5C
+Sense others' wishes.,Agreeableness,1,Empathy,AB5C
+Shoot my mouth off.,Neuroticism,1,Impulse-Control,AB5C
+Show a mastery of language.,Openness,1,Intellect,AB5C
+Show my feelings.,Agreeableness,1,Tenderness,AB5C
+Speak loudly.,Extraversion,1,Talkativeness,AB5C
+Stick up for myself.,Extraversion,1,Assertiveness,AB5C
+Take good care of my belongings.,Conscientiousness,1,Orderliness,AB5C
+Take others' interests into account.,Agreeableness,1,Understanding,AB5C
+Take precautions.,Conscientiousness,1,Cautiousness,AB5C
+Take tasks too lightly.,Conscientiousness,-1,Conscientiousness,AB5C
+Take time to reflect on things.,Openness,1,Reflection,AB5C
+Talk even when I know I shouldn't.,Neuroticism,1,Impulse-Control,AB5C
+Talk too much.,Extraversion,1,Talkativeness,AB5C
+Tell tall stories about myself.,Agreeableness,-1,Cooperation,AB5C
+Tend to analyze things.,Openness,1,Depth,AB5C
+Tend to dislike impulsive people.,Conscientiousness,1,Cautiousness,AB5C
+Tend to dislike soft-hearted people.,Agreeableness,-1,Sympathy,AB5C
+Tend to feel the same every day.,Neuroticism,-1,Tranquility,AB5C
+Tend to think about something for hours.,Openness,1,Depth,AB5C
+Think ahead.,Conscientiousness,1,Organization,AB5C
+Think deeply about things.,Openness,1,Depth,AB5C
+Think too highly of myself.,Agreeableness,-1,Cooperation,AB5C
+Treat people as inferiors.,Agreeableness,-1,Empathy,AB5C
+Trust others.,Agreeableness,1,Pleasantness,AB5C
+Try not to think about the needy.,Agreeableness,-1,Sympathy,AB5C
+Try to impress others.,Neuroticism,1,Cool-headedness,AB5C
+Try to lead others.,Extraversion,1,Assertiveness,AB5C
+Try to outdo others.,Agreeableness,-1,Nurturance,AB5C
+Try to stay in touch with myself.,Agreeableness,1,Empathy,AB5C
+Use my brain.,Openness,1,Competence,AB5C
+Wait for my turn.,Extraversion,-1,Provocativeness,AB5C
+Want everything to add up perfectly.,Neuroticism,1,Cool-headedness,AB5C
+Want things done my way.,Neuroticism,1,Cool-headedness,AB5C
+Want things to proceed according to plan.,Conscientiousness,1,Perfectionism,AB5C
+Want to be told I am right.,Neuroticism,1,Cool-headedness,AB5C
+Want to mean something to others.,Agreeableness,1,Tenderness,AB5C
+Want to please others.,Agreeableness,1,Tenderness,AB5C
+Wear my heart on my sleeve.,Neuroticism,1,Imperturbability,AB5C
+Will do anything for others.,Agreeableness,1,Nurturance,AB5C
+Work according to a routine.,Conscientiousness,1,Orderliness,AB5C
+Work on improving myself.,Agreeableness,1,Empathy,AB5C
+Would never cheat on my taxes.,Agreeableness,1,Morality,AB5C
+Wouldn't harm a fly.,Agreeableness,1,Nurturance,AB5C

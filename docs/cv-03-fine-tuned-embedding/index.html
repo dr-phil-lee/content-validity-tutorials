@@ -1,0 +1,301 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Content Validity with a Fine-Tuned Embedding Model</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="cv-03-fine-tuned-embedding"
+                  title="Content Validity with a Fine-Tuned Embedding Model"
+                  environment="web"
+                  feedback-link="https://github.com/">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p>Content validity asks whether each item reflects the construct it is meant to measure, and only that construct. Traditionally, subject matter experts read every item next to every construct definition and rate the match. In this codelab you let a sentence-embedding model do a first pass of that reading.</p>
+<p>An embedding model turns a sentence into a vector. Sentences with similar meaning get vectors that point in similar directions, so the cosine similarity between an item and a construct definition can stand in for a judge&#39;s rating of how well the item corresponds to the definition.</p>
+<p>You will use two models:</p>
+<ul>
+<li><code>sentence-transformers/all-mpnet-base-v2</code>, a general-purpose embedding model.</li>
+<li><code>dwulff/mpnet-personality</code>, the same model after fine-tuning on the empirical correlations of about 200,000 pairs of personality items (Wulff &amp; Mata, 2025).</li>
+</ul>
+<h2 is-upgraded>What you will learn</h2>
+<ul>
+<li>How to embed items and construct definitions and compare them.</li>
+<li>How to turn a similarity matrix into three item-level indices: correspondence, distinctiveness, and margin.</li>
+<li>What fine-tuning on personality data adds over a general-purpose model.</li>
+<li>Why embeddings cannot tell a positively keyed item from a negatively keyed one.</li>
+</ul>
+<h2 is-upgraded>What you need</h2>
+<ul>
+<li>A Google account to run the notebook in Colab, or Python 3.10+ on your own computer.</li>
+<li>No GPU and no API key. The example runs on a laptop CPU in about a minute.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Set up" duration="2">
+        <p>Install the two packages the codelab uses.</p>
+<pre><code language="language-bash" class="language-bash">pip install -U sentence-transformers pandas
+</code></pre>
+<p>Then import them.</p>
+<pre><code language="language-python" class="language-python">import numpy as np
+import pandas as pd
+from sentence_transformers import SentenceTransformer
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Load the items and the definitions" duration="3">
+        <p>The example uses the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992), which are in the public domain. Each of the five traits has ten items, and each item has a known intended construct and keying direction (<code>1</code> = positively keyed, <code>-1</code> = negatively keyed).</p>
+<pre><code language="language-python" class="language-python">BASE = &#34;https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/&#34;
+items = pd.read_csv(BASE + &#34;ipip50_big_five.csv&#34;)
+defs = pd.read_csv(BASE + &#34;big_five_definitions.csv&#34;)
+
+constructs = defs[&#34;construct&#34;].tolist()
+items.head()
+</code></pre>
+<pre>   item_id                             item          construct  keying
+0        1        Am the life of the party.       Extraversion       1
+1        2  Feel little concern for others.      Agreeableness      -1
+2        3              Am always prepared.  Conscientiousness       1
+3        4         Get stressed out easily.        Neuroticism       1
+4        5          Have a rich vocabulary.           Openness       1
+</pre>
+<p>The emotional-stability items of the original markers are labelled Neuroticism here, with the keying reversed, so that &#34;Get stressed out easily&#34; is a positively keyed Neuroticism item.</p>
+<p>The definitions file holds one short definition per trait.</p>
+<pre><code language="language-python" class="language-python">for c, d in zip(defs[&#34;construct&#34;], defs[&#34;definition&#34;]):
+    print(f&#34;{c}: {d}&#34;)
+</code></pre>
+<pre>Extraversion: The tendency to be sociable, talkative, assertive, and energetic, and to seek out and enjoy the company and attention of other people.
+Agreeableness: The tendency to be compassionate, cooperative, and considerate toward other people, and to show concern for their feelings and well-being.
+Conscientiousness: The tendency to be organized, responsible, careful, and self-disciplined, and to plan ahead and carry out tasks thoroughly and on time.
+Neuroticism: The tendency to experience negative emotions such as anxiety, worry, sadness, and irritability, and to be easily stressed, upset, or moody.
+Openness: The tendency to be imaginative, intellectually curious, and creative, and to enjoy ideas, abstract thinking, and learning new things.
+</pre>
+<aside class="warning"><p> The definitions were written for this tutorial. Results depend on how a definition is worded, so in your own research use the definition from the source that introduced the construct.</p>
+</aside>
+<p>IPIP items have no grammatical subject. Add &#34;I&#34; so that each item reads as a full sentence.</p>
+<pre><code language="language-python" class="language-python">item_text = (&#34;I &#34; + items[&#34;item&#34;].str[0].str.lower() + items[&#34;item&#34;].str[1:]).tolist()
+item_text[:3]
+</code></pre>
+<pre>[&#39;I am the life of the party.&#39;, &#39;I feel little concern for others.&#39;, &#39;I am always prepared.&#39;]
+</pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Embed and compare" duration="5">
+        <p>The function below embeds the 50 items and the 5 definitions and returns a 50 x 5 table of cosine similarities. With <code>normalize_embeddings=True</code> every vector has length 1, so the dot product of two vectors is their cosine similarity.</p>
+<pre><code language="language-python" class="language-python">def similarity_table(model_name):
+    model = SentenceTransformer(model_name)
+    e_items = model.encode(item_text, normalize_embeddings=True)
+    e_defs = model.encode(defs[&#34;definition&#34;].tolist(), normalize_embeddings=True)
+    return pd.DataFrame(e_items @ e_defs.T, columns=constructs), model
+
+sim, model = similarity_table(&#34;dwulff/mpnet-personality&#34;)
+sim.round(2).head()
+</code></pre>
+<p>Each row is an item and each column a construct definition. The first row, &#34;I am the life of the party&#34;, should have its largest value in the Extraversion column.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compute content validity indices" duration="7">
+        <p>A similarity matrix is the computational counterpart of the item-by-definition rating matrix that human judges fill in. Three indices summarize it for each item.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Index</p>
+</td><td colspan="1" rowspan="1"><p>Computation</p>
+</td><td colspan="1" rowspan="1"><p>Human-judge analogue</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Correspondence</p>
+</td><td colspan="1" rowspan="1"><p>Similarity to the intended definition</p>
+</td><td colspan="1" rowspan="1"><p>Definitional correspondence (Hinkin &amp; Tracey, 1999; <em>htc</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Distinctiveness</p>
+</td><td colspan="1" rowspan="1"><p>Intended similarity minus the mean of the other four</p>
+</td><td colspan="1" rowspan="1"><p>Definitional distinctiveness (<em>htd</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Margin</p>
+</td><td colspan="1" rowspan="1"><p>Intended similarity minus the largest other similarity</p>
+</td><td colspan="1" rowspan="1"><p>The item-sort question: would a judge assign the item elsewhere? (Anderson &amp; Gerbing, 1991)</p>
+</td></tr>
+</table>
+<pre><code language="language-python" class="language-python">def content_validity_indices(sim):
+    out = items[[&#34;item_id&#34;, &#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;]].copy()
+    target = np.array([sim.loc[i, c] for i, c in enumerate(items[&#34;construct&#34;])])
+    others = np.array([sim.loc[i, [k for k in constructs if k != c]].values
+                       for i, c in enumerate(items[&#34;construct&#34;])])
+    out[&#34;assigned&#34;] = sim.idxmax(axis=1)
+    out[&#34;correct&#34;] = out[&#34;assigned&#34;] == out[&#34;construct&#34;]
+    out[&#34;correspondence&#34;] = target
+    out[&#34;distinctiveness&#34;] = target - others.mean(axis=1)
+    out[&#34;margin&#34;] = target - others.max(axis=1)
+    return out
+
+res = content_validity_indices(sim)
+print(f&#34;accuracy = {res[&#39;correct&#39;].mean():.2f} (chance = .20)&#34;)
+res.groupby(&#34;construct&#34;)[[&#34;correct&#34;, &#34;correspondence&#34;, &#34;distinctiveness&#34;, &#34;margin&#34;]].mean().round(2)
+</code></pre>
+<pre>accuracy = 0.98 (chance = .20)
+                   correct  correspondence  distinctiveness  margin
+construct
+Agreeableness          0.9            0.26             0.19    0.13
+Conscientiousness      1.0            0.27             0.21    0.17
+Extraversion           1.0            0.38             0.34    0.30
+Neuroticism            1.0            0.38             0.35    0.31
+Openness               1.0            0.36             0.25    0.21
+</pre>
+<p>The fine-tuned model assigns 49 of the 50 items to their intended trait. Agreeableness and Conscientiousness items sit closer to competing definitions than Extraversion and Neuroticism items do.</p>
+<aside class="warning"><p> Cosine values have no absolute meaning. A correspondence of .26 is not &#34;weak&#34; in the sense of a human rating benchmark; it is only comparable with other values from the same model and the same definitions. Use the indices to rank items, not to pass or fail them.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Find the items that need a second look" duration="5">
+        <p>The practical use of these indices is to tell you where to spend expert attention. Sort by margin and read the items at the bottom.</p>
+<pre><code language="language-python" class="language-python">res.nsmallest(5, &#34;margin&#34;)[[&#34;item&#34;, &#34;construct&#34;, &#34;assigned&#34;, &#34;margin&#34;]].round(2)
+</code></pre>
+<pre>                      item          construct           assigned  margin
+            Insult people.      Agreeableness       Extraversion   -0.01
+  Am interested in people.      Agreeableness      Agreeableness    0.01
+ Make people feel at ease.      Agreeableness      Agreeableness    0.02
+    Make a mess of things.  Conscientiousness  Conscientiousness    0.02
+          Shirk my duties.  Conscientiousness  Conscientiousness    0.06
+</pre>
+<p>&#34;Insult people&#34; is the one item the model places elsewhere, and &#34;Am interested in people&#34; is nearly tied. Both are plausible flags: the first describes low Agreeableness through a socially forward behavior, and the second mentions interest in people, which the Extraversion definition also describes. Whether either item is a problem is a judgment for a human expert. The model&#39;s job is to shorten the list the expert has to read.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compare with the general-purpose model" duration="5">
+        <p>Run the same analysis with the model before fine-tuning.</p>
+<pre><code language="language-python" class="language-python">sim_base, model_base = similarity_table(&#34;sentence-transformers/all-mpnet-base-v2&#34;)
+res_base = content_validity_indices(sim_base)
+print(f&#34;accuracy = {res_base[&#39;correct&#39;].mean():.2f}&#34;)
+res_base.groupby(&#34;construct&#34;)[[&#34;correct&#34;, &#34;distinctiveness&#34;, &#34;margin&#34;]].mean().round(2)
+</code></pre>
+<pre>accuracy = 0.86
+                   correct  distinctiveness  margin
+construct
+Agreeableness          0.6             0.12    0.05
+Conscientiousness      1.0             0.14    0.10
+Extraversion           0.9             0.16    0.09
+Neuroticism            1.0             0.20    0.13
+Openness               0.8             0.15    0.11
+</pre>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Model</p>
+</td><td colspan="1" rowspan="1"><p>Accuracy</p>
+</td><td colspan="1" rowspan="1"><p>Mean distinctiveness, negatively keyed items</p>
+</td><td colspan="1" rowspan="1"><p>Mean distinctiveness, positively keyed items</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>all-mpnet-base-v2</code></p>
+</td><td colspan="1" rowspan="1"><p>.86</p>
+</td><td colspan="1" rowspan="1"><p>.12</p>
+</td><td colspan="1" rowspan="1"><p>.17</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>dwulff/mpnet-personality</code></p>
+</td><td colspan="1" rowspan="1"><p>.98</p>
+</td><td colspan="1" rowspan="1"><p>.24</p>
+</td><td colspan="1" rowspan="1"><p>.28</p>
+</td></tr>
+</table>
+<p>Fine-tuning raises accuracy from .86 to .98 and roughly doubles distinctiveness, so the intended construct stands out more clearly from its competitors.</p>
+<aside class="warning"><p> The IPIP markers are among the most widely used personality items and were very likely part of the fine-tuning data. The model card warns that performance is higher on common items because of memorization and lower on specialized content. Expect smaller gains on new items and on constructs outside personality.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="See the direction problem" duration="5">
+        <p>Both models score negatively keyed items almost as well as positively keyed ones. That is useful for assigning items to constructs, and it hides a limitation. Compare pairs of items from the same trait with opposite keying against a pair from two different traits.</p>
+<pre><code language="language-python" class="language-python">pairs = [(&#34;I am the life of the party.&#34;, &#34;I keep in the background.&#34;),
+         (&#34;I am always prepared.&#34;, &#34;I shirk my duties.&#34;),
+         (&#34;I get stressed out easily.&#34;, &#34;I am relaxed most of the time.&#34;),
+         (&#34;I am the life of the party.&#34;, &#34;I am always prepared.&#34;)]
+
+for a, b in pairs:
+    ea, eb = model.encode([a, b], normalize_embeddings=True)
+    print(f&#34;{float(ea @ eb):5.2f}  {a}  |  {b}&#34;)
+</code></pre>
+<pre> 0.56  I am the life of the party.  |  I keep in the background.
+ 0.27  I am always prepared.  |  I shirk my duties.
+ 0.56  I get stressed out easily.  |  I am relaxed most of the time.
+ 0.02  I am the life of the party.  |  I am always prepared.
+</pre>
+<p>&#34;I am the life of the party&#34; and &#34;I keep in the background&#34; describe opposite people, and the model rates them as highly similar (.56). This is by design: <code>dwulff/mpnet-personality</code> was trained on unsigned correlations, so it encodes what an item is about and ignores which pole it describes.</p>
+<p>The consequence for content validation is that an embedding model can tell you that an item belongs to Extraversion and cannot tell you whether it is keyed correctly. If keying direction matters for your question, use the natural language inference codelab, where a contradiction score carries that information.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Apply it to your own scale" duration="5">
+        <p>To use the method on your own items, replace the two data frames.</p>
+<pre><code language="language-python" class="language-python">items = pd.DataFrame({
+    &#34;item_id&#34;: [1, 2],
+    &#34;item&#34;: [&#34;Your first item.&#34;, &#34;Your second item.&#34;],
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;keying&#34;: [1, 1],
+})
+defs = pd.DataFrame({
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;definition&#34;: [&#34;Definition of construct A.&#34;, &#34;Definition of construct B.&#34;],
+})
+constructs = defs[&#34;construct&#34;].tolist()
+item_text = items[&#34;item&#34;].tolist()
+</code></pre>
+<p>Keep these points in mind when you report results.</p>
+<ul>
+<li><strong>Name the model and its version.</strong> Results differ across embedding models.</li>
+<li><strong>Include competing constructs.</strong> Distinctiveness is only informative when the definition set contains the constructs your scale could be confused with.</li>
+<li><strong>Treat the output as a screen.</strong> Flagged items go to human experts; unflagged items are not thereby validated.</li>
+<li><strong>Check the model&#39;s domain. </strong><code>dwulff/mpnet-personality</code> is fine-tuned on personality items. For other domains, start with a general-purpose model.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Summary" duration="2">
+        <p>You embedded 50 Big Five items and five construct definitions, turned the similarity matrix into correspondence, distinctiveness, and margin indices, and used the margin to find the items that deserve expert review. The fine-tuned model assigned 98% of the items to their intended trait, against 86% for the general-purpose model, and neither model could distinguish opposite poles of the same trait.</p>
+<h2 is-upgraded>References</h2>
+<ul>
+<li>Anderson, J. C., &amp; Gerbing, D. W. (1991). Predicting the performance of measures in a confirmatory factor analysis with a pretest assessment of their substantive validities. <em>Journal of Applied Psychology, 76</em>(5), 732–740.</li>
+<li>Colquitt, J. A., Sabey, T. B., Rodell, J. B., &amp; Hill, E. T. (2019). Content validation guidelines: Evaluation criteria for definitional correspondence and definitional distinctiveness. <em>Journal of Applied Psychology, 104</em>(10), 1243–1265.</li>
+<li>Goldberg, L. R. (1992). The development of markers for the Big-Five factor structure. <em>Psychological Assessment, 4</em>(1), 26–42.</li>
+<li>Hinkin, T. R., &amp; Tracey, J. B. (1999). An analysis of variance approach to content validation. <em>Organizational Research Methods, 2</em>(2), 175–186.</li>
+<li>Wulff, D. U., &amp; Mata, R. (2025). Semantic embeddings reveal and address taxonomic incommensurability in psychological measurement. <em>Nature Human Behaviour, 9</em>, 944–954. https://doi.org/10.1038/s41562-024-02089-y</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,601 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Content Validity with Natural Language Inference</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="cv-04-natural-language-inference"
+                  title="Content Validity with Natural Language Inference"
+                  environment="web"
+                  feedback-link="https://github.com/">
+    
+      <google-codelab-step label="Overview" duration="4">
+        <p>Content validity asks whether each item reflects the construct it is meant to measure, and only that construct. In this codelab you test that question with a natural language inference (NLI) model.</p>
+<p>An NLI model reads two sentences. The first is the <strong>premise</strong>, a statement taken as given. The second is the <strong>hypothesis</strong>, a statement to be checked against the premise. The model returns three probabilities that sum to 1:</p>
+<ul>
+<li><strong>entailment</strong>: if the premise is true, the hypothesis is true as well;</li>
+<li><strong>contradiction</strong>: if the premise is true, the hypothesis is false;</li>
+<li><strong>neutral</strong>: the premise does not settle the hypothesis either way.</li>
+</ul>
+<p>Such models are trained on large collections of sentence pairs that people have labelled this way, such as MultiNLI with about 433,000 pairs (Williams et al., 2018).</p>
+<p>This codelab maps the three classes onto a content validity judgment.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>NLI element</p>
+</td><td colspan="1" rowspan="1"><p>Content validation counterpart</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Premise</p>
+</td><td colspan="1" rowspan="1"><p>The item, as a first-person statement: &#34;I am the life of the party.&#34;</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Hypothesis</p>
+</td><td colspan="1" rowspan="1"><p>A statement built from the construct definition: &#34;This person tends to be sociable, talkative, ...&#34;</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Entailment</p>
+</td><td colspan="1" rowspan="1"><p>The item corresponds to the definition, as in a judge&#39;s high rating</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Contradiction</p>
+</td><td colspan="1" rowspan="1"><p>The item describes the opposite pole of the construct (a negatively keyed item)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Neutral</p>
+</td><td colspan="1" rowspan="1"><p>The item is unrelated to the construct</p>
+</td></tr>
+</table>
+<aside class="warning"><p> The literature review behind this tutorial found no published study that formalizes content validity judgments as NLI in this way. The mapping is a proposal of the accompanying paper, and it needs testing. The results below are a first illustration on one set of 50 items, not evidence that the mapping holds in general.</p>
+</aside>
+<p>Tutorial 1 uses the same kind of model as a ready-made zero-shot classifier (Yin et al., 2019). There the model is hidden inside a pipeline that returns a score for each candidate label. Here you call the model yourself, so you can see the three probabilities and decide what to do with them.</p>
+<h2 is-upgraded>What you will learn</h2>
+<ul>
+<li>How to score a premise-hypothesis pair and read the three probabilities.</li>
+<li>How to build an item-by-construct matrix and turn it into a relevance score and a direction score.</li>
+<li>How well the direction score recovers the keying of each item, which embeddings cannot do.</li>
+<li>How much the results depend on the wording of the hypothesis and on the model.</li>
+</ul>
+<h2 is-upgraded>What you need</h2>
+<ul>
+<li>A Google account to run the notebook in Colab, or Python 3.10+ on your own computer.</li>
+<li>No GPU and no API key. The main example downloads two models (about 1.6 GB together) and runs on a laptop CPU in a few minutes. The optional model comparison downloads two more models (about 2 GB) and takes a few more minutes.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Set up" duration="2">
+        <p>Install the packages the codelab uses.</p>
+<pre><code language="language-bash" class="language-bash">pip install -U transformers torch pandas
+</code></pre>
+<p>Then import them.</p>
+<pre><code language="language-python" class="language-python">import numpy as np
+import pandas as pd
+import torch
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Load the items and the definitions" duration="3">
+        <p>The example uses the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992), which are in the public domain. Each of the five traits has ten items, and each item has a known intended construct and keying direction (<code>1</code> = positively keyed, <code>-1</code> = negatively keyed).</p>
+<pre><code language="language-python" class="language-python">BASE = &#34;https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/&#34;
+items = pd.read_csv(BASE + &#34;ipip50_big_five.csv&#34;)
+defs = pd.read_csv(BASE + &#34;big_five_definitions.csv&#34;)
+
+constructs = defs[&#34;construct&#34;].tolist()
+items.head()
+</code></pre>
+<pre>   item_id                             item          construct  keying
+0        1        Am the life of the party.       Extraversion       1
+1        2  Feel little concern for others.      Agreeableness      -1
+2        3              Am always prepared.  Conscientiousness       1
+3        4         Get stressed out easily.        Neuroticism       1
+4        5          Have a rich vocabulary.           Openness       1
+</pre>
+<p>The emotional-stability items of the original markers are labelled Neuroticism here, with the keying reversed, so that &#34;Get stressed out easily&#34; is a positively keyed Neuroticism item. Of the 50 items, 32 are positively keyed and 18 negatively keyed.</p>
+<p>IPIP items have no grammatical subject. Add &#34;I&#34; so that each item reads as a full sentence. These sentences are the premises.</p>
+<pre><code language="language-python" class="language-python">item_text = (&#34;I &#34; + items[&#34;item&#34;].str[0].str.lower() + items[&#34;item&#34;].str[1:]).tolist()
+item_text[:3]
+</code></pre>
+<pre>[&#39;I am the life of the party.&#39;, &#39;I feel little concern for others.&#39;, &#39;I am always prepared.&#39;]
+</pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Score one pair by hand" duration="6">
+        <p>Load an NLI model. This kind of model is called a <strong>cross-encoder</strong>: it reads the premise and the hypothesis together in one pass, where an embedding model reads each sentence alone. <code>cross-encoder/nli-deberta-v3-base</code> is a fairly small model trained on two general NLI datasets (SNLI and MultiNLI).</p>
+<pre><code language="language-python" class="language-python">name = &#34;cross-encoder/nli-deberta-v3-base&#34;
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForSequenceClassification.from_pretrained(name).eval()
+model.config.id2label
+</code></pre>
+<pre>{0: &#39;contradiction&#39;, 1: &#39;entailment&#39;, 2: &#39;neutral&#39;}
+</pre>
+<p><code>id2label</code> tells you which output position belongs to which class. Now score one pair. The tokenizer takes the premise first and the hypothesis second. The model returns three raw scores (logits), and <code>softmax</code> turns them into probabilities.</p>
+<pre><code language="language-python" class="language-python">premise = &#34;I am the life of the party.&#34;
+hypothesis = &#34;This person is extraverted.&#34;
+
+enc = tok(premise, hypothesis, return_tensors=&#34;pt&#34;)
+with torch.no_grad():
+    probs = torch.softmax(model(**enc).logits, dim=-1)[0]
+
+for i, p in enumerate(probs):
+    print(f&#34;{model.config.id2label[i]:14s}{p:.3f}&#34;)
+</code></pre>
+<pre>contradiction 0.000
+entailment    0.986
+neutral       0.014
+</pre>
+<p>The model is almost certain that someone who is the life of the party is extraverted.</p>
+<p>Now load a second, larger model. <code>MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli</code> was trained on five NLI datasets with 885,242 pairs, according to its model card (see also Laurer et al., 2024). The rest of the codelab uses this model. The step &#34;Compare models and choose a configuration&#34; shows how it was chosen.</p>
+<pre><code language="language-python" class="language-python">NAME = &#34;MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli&#34;
+tok = AutoTokenizer.from_pretrained(NAME)
+model = AutoModelForSequenceClassification.from_pretrained(NAME).eval()
+model.config.id2label
+</code></pre>
+<pre>{0: &#39;entailment&#39;, 1: &#39;neutral&#39;, 2: &#39;contradiction&#39;}
+</pre>
+<aside class="warning"><p> The label order differs between the two models. Always read it from <code>model.config.id2label</code>. If you assume an order, you may read contradiction as entailment without any error message.</p>
+</aside>
+<p>The function below scores many pairs at once and returns the columns in a fixed order, whatever the model&#39;s own order is.</p>
+<pre><code language="language-python" class="language-python">CLASSES = [&#34;entailment&#34;, &#34;neutral&#34;, &#34;contradiction&#34;]
+
+def nli_probs(tok, model, premises, hypotheses, batch_size=32):
+    labels = [model.config.id2label[i].lower() for i in range(model.config.num_labels)]
+    out = []
+    for i in range(0, len(premises), batch_size):
+        enc = tok(premises[i:i + batch_size], hypotheses[i:i + batch_size],
+                  return_tensors=&#34;pt&#34;, padding=True)
+        with torch.no_grad():
+            out.append(torch.softmax(model(**enc).logits, dim=-1).numpy())
+    return pd.DataFrame(np.vstack(out), columns=labels)[CLASSES]
+
+premises = [&#34;I am the life of the party.&#34;, &#34;I keep in the background.&#34;, &#34;I have a rich vocabulary.&#34;]
+p = nli_probs(tok, model, premises, [&#34;This person is extraverted.&#34;] * 3)
+p.insert(0, &#34;premise&#34;, premises)
+p.round(3)
+</code></pre>
+<pre>                       premise  entailment  neutral  contradiction
+0  I am the life of the party.       0.971    0.028          0.001
+1    I keep in the background.       0.000    0.001          0.999
+2    I have a rich vocabulary.       0.004    0.995          0.001
+</pre>
+<p>The three items land in the three classes the mapping predicts. The positively keyed Extraversion item is entailed, the negatively keyed Extraversion item is contradicted, and the Openness item is neutral.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build the item-by-construct matrix" duration="5">
+        <p>A short label such as &#34;extraverted&#34; leaves the model to guess what the construct covers. A content validity judgment is made against a definition, so build each hypothesis from the definition. The definitions start with &#34;The tendency to&#34;; replace that with &#34;This person tends to&#34;.</p>
+<pre><code language="language-python" class="language-python">hyp_definition = defs[&#34;definition&#34;].str.replace(&#34;The tendency&#34;, &#34;This person tends&#34;, n=1).tolist()
+for h in hyp_definition:
+    print(h)
+</code></pre>
+<pre>This person tends to be sociable, talkative, assertive, and energetic, and to seek out and enjoy the company and attention of other people.
+This person tends to be compassionate, cooperative, and considerate toward other people, and to show concern for their feelings and well-being.
+This person tends to be organized, responsible, careful, and self-disciplined, and to plan ahead and carry out tasks thoroughly and on time.
+This person tends to experience negative emotions such as anxiety, worry, sadness, and irritability, and to be easily stressed, upset, or moody.
+This person tends to be imaginative, intellectually curious, and creative, and to enjoy ideas, abstract thinking, and learning new things.
+</pre>
+<aside class="warning"><p> The definitions were written for this tutorial. Results depend on how a definition is worded, so in your own research use the definition from the source that introduced the construct.</p>
+</aside>
+<p>Now pair every item with every hypothesis. That gives 50 x 5 = 250 pairs and three 50 x 5 tables, one per class.</p>
+<pre><code language="language-python" class="language-python">def score_matrix(tok, model, hyps, swap=False):
+    prem = [it for it in item_text for _ in hyps]
+    hyp = [h for _ in item_text for h in hyps]
+    p = nli_probs(tok, model, hyp, prem) if swap else nli_probs(tok, model, prem, hyp)
+    return {k: pd.DataFrame(p[k].values.reshape(len(item_text), len(hyps)), columns=constructs)
+            for k in CLASSES}
+
+P = score_matrix(tok, model, hyp_definition)
+E, N, C = P[&#34;entailment&#34;], P[&#34;neutral&#34;], P[&#34;contradiction&#34;]
+E.round(2).head()
+</code></pre>
+<pre>   Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness
+0          0.71           0.03               0.01         0.00      0.14
+1          0.00           0.00               0.00         0.01      0.01
+2          0.01           0.01               0.32         0.01      0.01
+3          0.00           0.00               0.00         0.97      0.00
+4          0.01           0.01               0.00         0.00      0.01
+</pre>
+<p>Each row is an item and each column a construct. Row 0, &#34;I am the life of the party&#34;, has its largest entailment value under Extraversion. Row 1, &#34;I feel little concern for others&#34;, is entailed by nothing, because it is negatively keyed. Look at the contradiction table for the same rows.</p>
+<pre><code language="language-python" class="language-python">C.round(2).head()
+</code></pre>
+<pre>   Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness
+0          0.00            0.0               0.04         0.83      0.00
+1          0.99            1.0               1.00         0.77      0.01
+2          0.01            0.0               0.00         0.01      0.00
+3          0.93            0.0               0.80         0.00      0.03
+4          0.00            0.0               0.00         0.00      0.00
+</pre>
+<p>Row 1 contradicts the Agreeableness definition with a probability of 1.0, as the mapping predicts. It also contradicts the Extraversion and Conscientiousness definitions, and row 0 contradicts the Neuroticism definition (.83). The model treats several trait descriptions as incompatible with each other. Keep this in mind; it limits the next step.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compute content validity indices" duration="7">
+        <p>To assign an item to a construct you need one relevance value per cell. Entailment alone will not do, because a negatively keyed item is about its construct and is never entailed by it. Three candidates:</p>
+<ul>
+<li><code>entailment</code>: the entailment probability alone;</li>
+<li><code>ent_plus_con</code>: entailment plus contradiction, which equals 1 minus neutral;</li>
+<li><code>max_ent_con</code>: the larger of entailment and contradiction.</li>
+</ul>
+<p>The last two treat entailment and contradiction as two ways of being about the construct. The indices are the same three as in tutorial 3, computed on the relevance table.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Index</p>
+</td><td colspan="1" rowspan="1"><p>Computation</p>
+</td><td colspan="1" rowspan="1"><p>Human-judge analogue</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Correspondence</p>
+</td><td colspan="1" rowspan="1"><p>Relevance to the intended definition</p>
+</td><td colspan="1" rowspan="1"><p>Definitional correspondence (Hinkin &amp; Tracey, 1999; <em>htc</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Distinctiveness</p>
+</td><td colspan="1" rowspan="1"><p>Intended relevance minus the mean of the other four</p>
+</td><td colspan="1" rowspan="1"><p>Definitional distinctiveness (<em>htd</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Margin</p>
+</td><td colspan="1" rowspan="1"><p>Intended relevance minus the largest other relevance</p>
+</td><td colspan="1" rowspan="1"><p>The item-sort question: would a judge assign the item elsewhere? (Anderson &amp; Gerbing, 1991)</p>
+</td></tr>
+</table>
+<pre><code language="language-python" class="language-python">def content_validity_indices(sim):
+    out = items[[&#34;item_id&#34;, &#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;]].copy()
+    target = np.array([sim.loc[i, c] for i, c in enumerate(items[&#34;construct&#34;])])
+    others = np.array([sim.loc[i, [k for k in constructs if k != c]].values
+                       for i, c in enumerate(items[&#34;construct&#34;])])
+    out[&#34;assigned&#34;] = sim.idxmax(axis=1)
+    out[&#34;correct&#34;] = out[&#34;assigned&#34;] == out[&#34;construct&#34;]
+    out[&#34;correspondence&#34;] = target
+    out[&#34;distinctiveness&#34;] = target - others.mean(axis=1)
+    out[&#34;margin&#34;] = target - others.max(axis=1)
+    return out
+
+def relevance(P, score):
+    E, C = P[&#34;entailment&#34;], P[&#34;contradiction&#34;]
+    return {&#34;entailment&#34;: E, &#34;ent_plus_con&#34;: E + C, &#34;max_ent_con&#34;: np.maximum(E, C)}[score]
+
+SCORES = [&#34;entailment&#34;, &#34;ent_plus_con&#34;, &#34;max_ent_con&#34;]
+for s in SCORES:
+    r = content_validity_indices(relevance(P, s))
+    print(f&#34;{s:13s} all = {r[&#39;correct&#39;].mean():.2f}   &#34;
+          f&#34;positively keyed = {r.loc[r[&#39;keying&#39;] == 1, &#39;correct&#39;].mean():.2f}   &#34;
+          f&#34;negatively keyed = {r.loc[r[&#39;keying&#39;] == -1, &#39;correct&#39;].mean():.2f}&#34;)
+</code></pre>
+<pre>entailment    all = 0.54   positively keyed = 0.84   negatively keyed = 0.00
+ent_plus_con  all = 0.72   positively keyed = 0.59   negatively keyed = 0.94
+max_ent_con   all = 0.72   positively keyed = 0.59   negatively keyed = 0.94
+</pre>
+<p>Entailment alone assigns none of the 18 negatively keyed items to their construct. Adding contradiction fixes that and costs accuracy on the positively keyed items, which drops from .84 to .59. The step &#34;Compare models and choose a configuration&#34; explains why <code>max_ent_con</code> is used from here on.</p>
+<pre><code language="language-python" class="language-python">res = content_validity_indices(relevance(P, &#34;max_ent_con&#34;))
+print(f&#34;accuracy = {res[&#39;correct&#39;].mean():.2f} (chance = .20)&#34;)
+res.groupby(&#34;construct&#34;)[[&#34;correct&#34;, &#34;correspondence&#34;, &#34;distinctiveness&#34;, &#34;margin&#34;]].mean().round(2)
+</code></pre>
+<pre>accuracy = 0.72 (chance = .20)
+                   correct  correspondence  distinctiveness  margin
+construct
+Agreeableness          0.8            0.81             0.59    0.32
+Conscientiousness      0.9            0.67             0.55    0.42
+Extraversion           0.7            0.64             0.56    0.36
+Neuroticism            0.5            0.85             0.50    0.00
+Openness               0.7            0.39             0.35    0.27
+</pre>
+<p>The model assigns 36 of the 50 items to their intended trait. That is well above chance and well below the embedding models of tutorial 3 (.86 and .98). It is in the range of the one earlier study that used off-the-shelf zero-shot models to assign IPIP items to constructs, which reported 57% to 70% per model in a five-option task (Hernandez &amp; Nie, 2023). Look at the items the model places elsewhere.</p>
+<pre><code language="language-python" class="language-python">res.loc[~res[&#34;correct&#34;], [&#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;, &#34;assigned&#34;, &#34;margin&#34;]].round(2)
+</code></pre>
+<pre>                                         item          construct  keying           assigned  margin
+0                   Am the life of the party.       Extraversion       1        Neuroticism   -0.12
+6                    Am interested in people.      Agreeableness       1       Extraversion   -0.03
+10            Feel comfortable around people.       Extraversion       1        Neuroticism   -0.77
+13                        Worry about things.        Neuroticism       1       Extraversion   -0.41
+23                       Am easily disturbed.        Neuroticism       1  Conscientiousness   -0.05
+31        Am not really interested in others.      Agreeableness      -1       Extraversion   -0.00
+32                                Like order.  Conscientiousness       1           Openness   -0.03
+34             Am quick to understand things.           Openness       1      Agreeableness   -0.00
+38                 Have frequent mood swings.        Neuroticism       1  Conscientiousness   -0.03
+39                       Use difficult words.           Openness       1  Conscientiousness   -0.01
+40  Don&#39;t mind being the center of attention.       Extraversion       1      Agreeableness   -0.15
+43                      Get irritated easily.        Neuroticism       1      Agreeableness   -0.11
+44           Spend time reflecting on things.           Openness       1       Extraversion   -0.97
+48                           Often feel blue.        Neuroticism       1       Extraversion   -0.36
+</pre>
+<p>Thirteen of the 14 are positively keyed. &#34;Am the life of the party&#34; is assigned to Neuroticism: it is entailed by the Extraversion definition (.71), and it contradicts the Neuroticism definition even more strongly (.83). &#34;Often feel blue&#34; and &#34;Worry about things&#34; go to Extraversion because the model reads them as contradicting a sociable, energetic person. In 12 of the 14 cases the wrong construct wins through contradiction. A contradiction score therefore does not only mean &#34;this item is the opposite pole of this construct&#34;. It can also mean &#34;this item describes someone who is unlikely to fit this other description&#34;.</p>
+<aside class="warning"><p> The probabilities have no absolute meaning as ratings. A correspondence of .39 for Openness is not a weak rating on a judge&#39;s scale. Use the indices to rank items within one model and one set of hypotheses, not to pass or fail them.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Detect the keying of each item" duration="5">
+        <p>Tutorial 3 showed that embeddings place &#34;I am the life of the party&#34; and &#34;I keep in the background&#34; close together and cannot tell which pole an item describes. NLI has a class for that. Define a <strong>direction score</strong> as entailment minus contradiction for the item&#39;s intended construct. It runs from -1 to 1. A positive value says the item is keyed toward the construct, a negative value says it is keyed away from it.</p>
+<pre><code language="language-python" class="language-python">def add_keying(res, P):
+    direction = P[&#34;entailment&#34;] - P[&#34;contradiction&#34;]
+    res = res.copy()
+    res[&#34;direction&#34;] = [direction.loc[i, c] for i, c in enumerate(items[&#34;construct&#34;])]
+    res[&#34;keying_detected&#34;] = np.where(res[&#34;direction&#34;] &gt; 0, 1, -1)
+    return res
+
+res = add_keying(res, P)
+res[&#34;key_ok&#34;] = res[&#34;keying_detected&#34;] == res[&#34;keying&#34;]
+print(f&#34;keying agreement = {res[&#39;key_ok&#39;].mean():.2f}&#34;)
+print(res.groupby(&#34;construct&#34;)[&#34;key_ok&#34;].mean().to_dict())
+res.groupby(&#34;keying&#34;)[[&#34;key_ok&#34;, &#34;direction&#34;]].mean().round(2)
+</code></pre>
+<pre>keying agreement = 1.00
+{&#39;Agreeableness&#39;: 1.0, &#39;Conscientiousness&#39;: 1.0, &#39;Extraversion&#39;: 1.0, &#39;Neuroticism&#39;: 1.0, &#39;Openness&#39;: 1.0}
+        key_ok  direction
+keying
+-1         1.0      -0.99
+ 1         1.0       0.49
+</pre>
+<p>The sign of the direction score matches the scale key for all 50 items, in every construct, so there are no failing items to list for this configuration. Other configurations do fail on some items; the step &#34;Compare models and choose a configuration&#34; lists them.</p>
+<p>Look at three items against their own construct.</p>
+<pre><code language="language-python" class="language-python">show = [0, 15, 8]
+ex = items.loc[show, [&#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;]].copy()
+for k in CLASSES:
+    ex[k] = [P[k].loc[i, items.loc[i, &#34;construct&#34;]] for i in show]
+ex.round(3)
+</code></pre>
+<pre>                            item     construct  keying  entailment  neutral  contradiction
+0      Am the life of the party.  Extraversion       1       0.708    0.291          0.001
+15       Keep in the background.  Extraversion      -1       0.001    0.018          0.981
+8   Am relaxed most of the time.   Neuroticism      -1       0.000    0.002          0.997
+</pre>
+<p>The negatively keyed items are contradicted with near certainty (mean direction -.99). The positively keyed items are entailed with less confidence (mean direction .49), and the remainder goes to neutral.</p>
+<aside class="special"><p> This is where NLI adds something to the embedding approach. Embeddings assigned more items to the right construct. NLI, given the construct, recovered the keying of every item.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Test the wording of the hypothesis" duration="6">
+        <p>The hypothesis is a sentence you write, so check how much the results depend on it. Compare three formats: a short trait label, the full definition, and a plain paraphrase.</p>
+<pre><code language="language-python" class="language-python">PARAPHRASE = {&#34;Extraversion&#34;: &#34;This person is outgoing and likes being with other people.&#34;,
+              &#34;Agreeableness&#34;: &#34;This person is kind and cares about other people.&#34;,
+              &#34;Conscientiousness&#34;: &#34;This person is orderly, careful, and hard-working.&#34;,
+              &#34;Neuroticism&#34;: &#34;This person is often anxious, upset, or moody.&#34;,
+              &#34;Openness&#34;: &#34;This person is imaginative and likes ideas and learning.&#34;}
+HYPOTHESES = {&#34;label&#34;: (&#34;This person is &#34; + defs[&#34;short_label&#34;] + &#34;.&#34;).tolist(),
+              &#34;definition&#34;: hyp_definition,
+              &#34;paraphrase&#34;: [PARAPHRASE[c] for c in constructs]}
+HYPOTHESES[&#34;label&#34;]
+</code></pre>
+<pre>[&#39;This person is extraverted.&#39;, &#39;This person is agreeable.&#39;, &#39;This person is conscientious.&#39;, &#39;This person is neurotic.&#39;, &#39;This person is open to experience.&#39;]
+</pre>
+<p>The paraphrases were written for this tutorial before any model was run and were not edited afterwards.</p>
+<pre><code language="language-python" class="language-python">def evaluate(P, score=&#34;max_ent_con&#34;):
+    return add_keying(content_validity_indices(relevance(P, score)), P)
+
+def summarize(P):
+    r = evaluate(P)
+    return {&#34;accuracy&#34;: r[&#34;correct&#34;].mean(),
+            &#34;keying_agreement&#34;: (r[&#34;keying_detected&#34;] == r[&#34;keying&#34;]).mean(),
+            &#34;mean_neutral_intended&#34;: np.mean([P[&#34;neutral&#34;].loc[i, c] for i, c in enumerate(items[&#34;construct&#34;])])}
+
+by_wording = {fmt: score_matrix(tok, model, hyps) for fmt, hyps in HYPOTHESES.items()}
+pd.DataFrame({fmt: summarize(Pw) for fmt, Pw in by_wording.items()}).T.round(2)
+</code></pre>
+<pre>            accuracy  keying_agreement  mean_neutral_intended
+label           0.46              0.98                   0.59
+definition      0.72              1.00                   0.33
+paraphrase      0.66              1.00                   0.50
+</pre>
+<p>Accuracy moves from .46 to .72 with the wording alone. With the short label, the model calls the average item neutral toward its own construct (.59). Keying detection is much more stable: 49 or 50 of 50 items under every wording. The one failure with the label format is &#34;Have difficulty understanding abstract ideas&#34;, a negatively keyed Openness item that receives a positive direction score against &#34;This person is open to experience.&#34;</p>
+<p>The wording also changes which construct an item is assigned to.</p>
+<pre><code language="language-python" class="language-python">assigned = pd.DataFrame({fmt: evaluate(Pw)[&#34;assigned&#34;] for fmt, Pw in by_wording.items()})
+print((assigned.nunique(axis=1) == 1).sum(), &#34;of&#34;, len(assigned), &#34;items get the same construct under all three wordings&#34;)
+</code></pre>
+<pre>19 of 50 items get the same construct under all three wordings
+</pre>
+<h2 is-upgraded>Swap premise and hypothesis</h2>
+<p>Entailment has a direction. An item is a specific instance of a broad definition, so the item should be the premise. Swap the two once to see what happens.</p>
+<pre><code language="language-python" class="language-python">pd.Series(summarize(score_matrix(tok, model, hyp_definition, swap=True))).round(2)
+</code></pre>
+<pre>accuracy                 0.56
+keying_agreement         1.00
+mean_neutral_intended    0.74
+dtype: float64
+</pre>
+<p>With the definition as premise and the item as hypothesis, accuracy falls from .72 to .56 and the mean neutral probability for the intended construct rises from .33 to .74. Knowing that a person tends to be sociable does not establish that this person is the life of the party, so the model answers &#34;neutral&#34;. Contradictions survive the swap, and keying agreement stays at 1.00.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compare models and choose a configuration" duration="7">
+        <p>So far you have used one model. This step runs four openly available NLI models with the three hypothesis formats and the three relevance scores. It is optional: it downloads two more models and takes a few minutes on a CPU. You can read the output below instead.</p>
+<pre><code language="language-python" class="language-python">MODELS = [&#34;cross-encoder/nli-deberta-v3-base&#34;,
+          &#34;MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli&#34;,
+          &#34;facebook/bart-large-mnli&#34;,
+          &#34;MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli&#34;]
+
+rows = []
+for m_name in MODELS:
+    t = AutoTokenizer.from_pretrained(m_name)
+    m = AutoModelForSequenceClassification.from_pretrained(m_name).eval()
+    for fmt, hyps in HYPOTHESES.items():
+        Pm = score_matrix(t, m, hyps)
+        row = {&#34;model&#34;: m_name.split(&#34;/&#34;)[1], &#34;hypothesis&#34;: fmt}
+        for s in SCORES:
+            row[s] = evaluate(Pm, s)[&#34;correct&#34;].mean()
+        r = evaluate(Pm)
+        row[&#34;keying_agreement&#34;] = (r[&#34;keying_detected&#34;] == r[&#34;keying&#34;]).mean()
+        row[&#34;keying_failures&#34;] = r.loc[r[&#34;keying_detected&#34;] != r[&#34;keying&#34;], &#34;item&#34;].tolist()
+        rows.append(row)
+    del t, m
+grid = pd.DataFrame(rows)
+print(grid.drop(columns=&#34;keying_failures&#34;).round(2).to_string(index=False))
+</code></pre>
+<pre>                                      model hypothesis  entailment  ent_plus_con  max_ent_con  keying_agreement
+                        nli-deberta-v3-base      label        0.22          0.24         0.24              0.86
+                        nli-deberta-v3-base definition        0.46          0.50         0.52              1.00
+                        nli-deberta-v3-base paraphrase        0.50          0.34         0.34              1.00
+            DeBERTa-v3-base-mnli-fever-anli      label        0.24          0.24         0.26              0.88
+            DeBERTa-v3-base-mnli-fever-anli definition        0.46          0.56         0.58              0.92
+            DeBERTa-v3-base-mnli-fever-anli paraphrase        0.64          0.64         0.64              0.98
+                            bart-large-mnli      label        0.32          0.24         0.22              0.78
+                            bart-large-mnli definition        0.50          0.38         0.40              1.00
+                            bart-large-mnli paraphrase        0.56          0.34         0.36              0.98
+DeBERTa-v3-large-mnli-fever-anli-ling-wanli      label        0.32          0.46         0.46              0.98
+DeBERTa-v3-large-mnli-fever-anli-ling-wanli definition        0.54          0.72         0.72              1.00
+DeBERTa-v3-large-mnli-fever-anli-ling-wanli paraphrase        0.58          0.64         0.66              1.00
+</pre>
+<p>Read the table by column.</p>
+<ul>
+<li><strong>Construct assignment is weak.</strong> Accuracy runs from .22 to .72. With the short label, the first three models score between .22 and .32, at or near the chance level of .20.</li>
+<li><strong>No relevance score is best everywhere.</strong> Averaged over the twelve rows, the three scores reach .44, .44, and .45. They fail on different items: entailment alone is right for 66% of the positively keyed and 6% of the negatively keyed items, and <code>max_ent_con</code> for 28% and 75%.</li>
+<li><strong>Keying detection is strong when the hypothesis describes the construct.</strong> With the definition or the paraphrase, agreement is between .92 and 1.00 for every model. With the short label it is between .78 and .98.</li>
+</ul>
+<p>The configuration used in this codelab was chosen by a rule fixed in the script: take the highest accuracy; break ties by keying agreement; break remaining ties by the relevance score with the higher mean accuracy over the twelve rows. The large DeBERTa model with definition hypotheses reaches .72 with both <code>ent_plus_con</code> and <code>max_ent_con</code>, both have a keying agreement of 1.00, and <code>max_ent_con</code> has the higher mean (.450 against .442).</p>
+<aside class="warning"><p> The configuration was chosen on the same 50 items it is evaluated on. Picking the best of 36 configurations and then reporting its accuracy flatters the result. Expect lower numbers on new items. The margin between <code>max_ent_con</code> and <code>ent_plus_con</code> is far too small to support a general preference.</p>
+</aside>
+<p>These are the items whose keying was not detected, by configuration.</p>
+<pre><code language="language-python" class="language-python">for _, g in grid.iterrows():
+    print(f&#34;{g[&#39;model&#39;][:31]:32s}{g[&#39;hypothesis&#39;]:11s}{&#39;; &#39;.join(g[&#39;keying_failures&#39;]) or &#39;(none)&#39;}&#34;)
+</code></pre>
+<pre>nli-deberta-v3-base             label      Don&#39;t talk a lot.; Keep in the background.; Have excellent ideas.; Don&#39;t like to draw attention to myself.; Use difficult words.; Spend time reflecting on things.; Am quiet around strangers.
+nli-deberta-v3-base             definition (none)
+nli-deberta-v3-base             paraphrase (none)
+DeBERTa-v3-base-mnli-fever-anli label      Feel little concern for others.; Leave my belongings around.; Have difficulty understanding abstract ideas.; Keep in the background.; Am not interested in abstract ideas.; Spend time reflecting on things.
+DeBERTa-v3-base-mnli-fever-anli definition Leave my belongings around.; Have difficulty understanding abstract ideas.; Keep in the background.; Don&#39;t like to draw attention to myself.
+DeBERTa-v3-base-mnli-fever-anli paraphrase Have difficulty understanding abstract ideas.
+bart-large-mnli                 label      Leave my belongings around.; Feel comfortable around people.; Am not interested in abstract ideas.; Get upset easily.; Talk to a lot of different people at parties.; Change my mood a lot.; Have frequent mood swings.; Use difficult words.; Feel others&#39; emotions.; Get irritated easily.; Often feel blue.
+bart-large-mnli                 definition (none)
+bart-large-mnli                 paraphrase Like order.
+DeBERTa-v3-large-mnli-fever-anl label      Have difficulty understanding abstract ideas.
+DeBERTa-v3-large-mnli-fever-anl definition (none)
+DeBERTa-v3-large-mnli-fever-anl paraphrase (none)
+</pre>
+<p>The failures are a mix. Some are negatively keyed items that describe the low pole through behavior and contain no negation word (&#34;Keep in the background&#34;, &#34;Leave my belongings around&#34;). Others are positively keyed items for which entailment and contradiction are both close to zero, so the sign of the difference is noise.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Know the limitations" duration="6">
+        <p>Each limitation below comes with evidence from the runs above.</p>
+<p><strong>The result depends on the wording of the hypothesis.</strong> With one model, accuracy ranged from .46 to .72 across three wordings of the same constructs, and only 19 of 50 items kept the same assigned construct. Earlier work on entailment-based classification also reports large variation across datasets and setups (Ma et al., 2021).</p>
+<p><strong>The probabilities are not calibrated ratings.</strong> Most of them sit at the extremes, and items that the scale authors all keyed to a construct receive very different values.</p>
+<pre><code language="language-python" class="language-python">allp = np.concatenate([E.values.ravel(), N.values.ravel(), C.values.ravel()])
+print(f&#34;share of the {len(allp)} probabilities below .05 or above .95 = {((allp &lt; .05) | (allp &gt; .95)).mean():.2f}&#34;)
+pos = res.loc[res[&#34;keying&#34;] == 1, &#34;correspondence&#34;]
+print(f&#34;correspondence of the {len(pos)} positively keyed items: min = {pos.min():.2f}, median = {pos.median():.2f}, max = {pos.max():.2f}&#34;)
+</code></pre>
+<pre>share of the 750 probabilities below .05 or above .95 = 0.82
+correspondence of the 32 positively keyed items: min = 0.01, median = 0.49, max = 0.97
+</pre>
+<p>&#34;Have a rich vocabulary&#34; is an established Openness marker and has a correspondence of .01. The model does not accept that a rich vocabulary establishes that a person is imaginative and curious. That is defensible as logic and unhelpful as a content validity rating. A human judge rates how well an item represents a construct; an NLI model checks whether the item strictly implies the hypothesis.</p>
+<p><strong>Contradiction is not specific to the intended construct.</strong> The models were trained on general-purpose NLI datasets (the model cards list SNLI, MultiNLI, FEVER-NLI, ANLI, LingNLI, and WANLI), not on psychological items. They treat descriptions of different traits as partly incompatible.</p>
+<pre><code language="language-python" class="language-python">off = np.array([[k != c for k in constructs] for c in items[&#34;construct&#34;]])
+print(f&#34;mean entailment with the four non-intended constructs    = {E.values[off].mean():.2f}&#34;)
+print(f&#34;mean contradiction with the four non-intended constructs = {C.values[off].mean():.2f}&#34;)
+print(f&#34;non-intended pairs (of 200) with contradiction above .50 = {(C.values[off] &gt; .5).sum()}&#34;)
+</code></pre>
+<pre>mean entailment with the four non-intended constructs    = 0.03
+mean contradiction with the four non-intended constructs = 0.14
+non-intended pairs (of 200) with contradiction above .50 = 26
+</pre>
+<p>An item rarely entails a construct it does not belong to. It contradicts one in 26 of 200 cases. This is why relevance scores that include contradiction misassign positively keyed items, and it means that the direction score is only interpretable for a construct you already have reason to link to the item.</p>
+<p><strong>Negation is handled bluntly.</strong> Negate a few items by hand and score them against their own construct.</p>
+<pre><code language="language-python" class="language-python">probe = [(&#34;I am the life of the party.&#34;, &#34;Extraversion&#34;), (&#34;I am not the life of the party.&#34;, &#34;Extraversion&#34;),
+         (&#34;I am always prepared.&#34;, &#34;Conscientiousness&#34;), (&#34;I am not always prepared.&#34;, &#34;Conscientiousness&#34;),
+         (&#34;I am never prepared.&#34;, &#34;Conscientiousness&#34;),
+         (&#34;I am relaxed most of the time.&#34;, &#34;Neuroticism&#34;), (&#34;I am not relaxed most of the time.&#34;, &#34;Neuroticism&#34;),
+         (&#34;I am not interested in abstract ideas.&#34;, &#34;Openness&#34;), (&#34;I am not uninterested in abstract ideas.&#34;, &#34;Openness&#34;)]
+hyp_of = dict(zip(constructs, hyp_definition))
+pr = nli_probs(tok, model, [p for p, _ in probe], [hyp_of[c] for _, c in probe])
+pr.insert(0, &#34;premise&#34;, [p for p, _ in probe])
+print(pr.round(2).to_string(index=False))
+</code></pre>
+<pre>                                 premise  entailment  neutral  contradiction
+             I am the life of the party.        0.71     0.29           0.00
+         I am not the life of the party.        0.00     0.01           0.99
+                   I am always prepared.        0.32     0.68           0.00
+               I am not always prepared.        0.00     0.01           0.99
+                    I am never prepared.        0.00     0.00           1.00
+          I am relaxed most of the time.        0.00     0.00           1.00
+      I am not relaxed most of the time.        0.84     0.16           0.00
+  I am not interested in abstract ideas.        0.00     0.03           0.97
+I am not uninterested in abstract ideas.        0.01     0.99           0.00
+</pre>
+<p>Simple negation flips the result in the expected direction, including for a negatively keyed item (&#34;not relaxed&#34; is entailed by the Neuroticism definition). Two cases show the limits. &#34;I am not always prepared&#34; is a mild statement and is scored like &#34;I am never prepared&#34; (contradiction .99 and 1.00). The double negation &#34;not uninterested&#34; does not return to entailment; it goes to neutral. With the smaller <code>cross-encoder/nli-deberta-v3-base</code> model, &#34;I am relaxed most of the time&#34; is neutral toward the Neuroticism definition (.99) and so is &#34;I am not relaxed most of the time&#34; (.99). NLI benchmarks contain few negations that matter for the label, and models trained on them are known to handle negation poorly (Hossain et al., 2020). Check negated and reverse-worded items by hand.</p>
+<p><strong>The benchmark is the scale key, not expert judgment.</strong> Accuracy and keying agreement here are measured against the published scoring key of well-known items. No comparison with subject matter expert ratings was made.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Apply it to your own scale" duration="5">
+        <p>To use the method on your own items, replace the two data frames and write one hypothesis per construct.</p>
+<pre><code language="language-python" class="language-python">items = pd.DataFrame({
+    &#34;item_id&#34;: [1, 2],
+    &#34;item&#34;: [&#34;Your first item.&#34;, &#34;Your second item.&#34;],
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;keying&#34;: [1, -1],
+})
+defs = pd.DataFrame({
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;definition&#34;: [&#34;Definition of construct A.&#34;, &#34;Definition of construct B.&#34;],
+})
+constructs = defs[&#34;construct&#34;].tolist()
+item_text = items[&#34;item&#34;].tolist()              # full first-person sentences
+hyps = [&#34;This person ... (statement built from definition A).&#34;,
+        &#34;This person ... (statement built from definition B).&#34;]
+
+P = score_matrix(tok, model, hyps)
+res = evaluate(P)
+</code></pre>
+<p>Keep these points in mind when you report results.</p>
+<ul>
+<li><strong>Write items and hypotheses as full sentences about the same person.</strong> The item is the premise (&#34;I ...&#34;) and the definition becomes the hypothesis (&#34;This person ...&#34;).</li>
+<li><strong>Report the exact hypotheses, the model, and the relevance score.</strong> All three change the result.</li>
+<li><strong>Try at least two wordings and two models.</strong> Trust a flag that appears under each of them more than one that appears once.</li>
+<li><strong>Use the direction score as a keying check.</strong> A sign that disagrees with your scoring key is a reason to reread the item. Values near zero carry no information about direction.</li>
+<li><strong>Do not use NLI alone to assign items to constructs.</strong> On these items an embedding model did that better. Use the two together: embeddings for which construct, NLI for which pole.</li>
+<li><strong>Treat the output as a screen.</strong> Flagged items go to human experts; unflagged items are not thereby validated.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Summary" duration="2">
+        <p>You treated each item as a premise and each construct definition as a hypothesis, scored all 250 pairs with an NLI model, and turned the entailment and contradiction probabilities into a relevance score and a direction score. In the best of the tested configurations, the model assigned 72% of the 50 Big Five items to their intended trait, which is below the embedding models of tutorial 3, and it recovered the keying direction of all 50 items, which embeddings cannot do. Across four models and three hypothesis wordings, accuracy ranged from .22 to .72 and keying agreement from .78 to 1.00. Whether the NLI framing of content validity holds beyond these items, and how it relates to expert ratings, is an open question.</p>
+<h2 is-upgraded>References</h2>
+<ul>
+<li>Anderson, J. C., &amp; Gerbing, D. W. (1991). Predicting the performance of measures in a confirmatory factor analysis with a pretest assessment of their substantive validities. <em>Journal of Applied Psychology, 76</em>(5), 732–740. https://doi.org/10.1037/0021-9010.76.5.732</li>
+<li>Colquitt, J. A., Sabey, T. B., Rodell, J. B., &amp; Hill, E. T. (2019). Content validation guidelines: Evaluation criteria for definitional correspondence and definitional distinctiveness. <em>Journal of Applied Psychology, 104</em>(10), 1243–1265. https://doi.org/10.1037/apl0000406</li>
+<li>Goldberg, L. R. (1992). The development of markers for the Big-Five factor structure. <em>Psychological Assessment, 4</em>(1), 26–42.</li>
+<li>Hernandez, I., &amp; Nie, W. (2023). The AI-IP: Minimizing the guesswork of personality scale item development through artificial intelligence. <em>Personnel Psychology, 76</em>(4), 1011–1035. https://doi.org/10.1111/peps.12543</li>
+<li>Hinkin, T. R., &amp; Tracey, J. B. (1999). An analysis of variance approach to content validation. <em>Organizational Research Methods, 2</em>(2), 175–186. https://doi.org/10.1177/109442819922004</li>
+<li>Hossain, M. M., Kovatchev, V., Dutta, P., Kao, T., Wei, E., &amp; Blanco, E. (2020). An analysis of natural language inference benchmarks through the lens of negation. In <em>Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing</em> (pp. 9106–9118). Association for Computational Linguistics. https://aclanthology.org/2020.emnlp-main.732/</li>
+<li>Laurer, M., van Atteveldt, W., Casas, A., &amp; Welbers, K. (2024). Less annotating, more classifying: Addressing the data scarcity issue of supervised machine learning with deep transfer learning and BERT-NLI. <em>Political Analysis, 32</em>(1), 84–100. https://doi.org/10.1017/pan.2023.20</li>
+<li>Ma, T., Yao, J.-G., Lin, C.-Y., &amp; Zhao, T. (2021). Issues with entailment-based zero-shot text classification. In <em>Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 2: Short Papers)</em> (pp. 786–796). Association for Computational Linguistics. https://doi.org/10.18653/v1/2021.acl-short.99</li>
+<li>Williams, A., Nangia, N., &amp; Bowman, S. R. (2018). A broad-coverage challenge corpus for sentence understanding through inference. In <em>Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers)</em> (pp. 1112–1122). Association for Computational Linguistics. https://aclanthology.org/N18-1101/</li>
+<li>Yin, W., Hay, J., &amp; Roth, D. (2019). Benchmarking zero-shot text classification: Datasets, evaluation and entailment approach. In <em>Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing</em> (pp. 3914–3923). Association for Computational Linguistics. https://aclanthology.org/D19-1404/</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+item_id,item,construct,keying,assigned,correct,correspondence,distinctiveness,margin,direction,keying_detected,method,model
+1,Am the life of the party.,Extraversion,1,Neuroticism,False,0.70808697,0.44837013,-0.12443155,0.70749325,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,0.999065,0.30811954,0.002612412,-0.998812,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.31579745,0.30614692,0.3051534,0.31512415,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,0.9676536,0.5280552,0.038201988,0.9671786,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.010164227,0.005491263,0.0045089494,0.0096892705,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.99911386,0.98572206,0.9670874,-0.9989951,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+7,Am interested in people.,Agreeableness,1,Extraversion,False,0.048902392,0.024797346,-0.02887778,0.04842524,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.9983883,0.9497002,0.850197,-0.99816847,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.99746716,0.63509953,0.062343597,-0.9970542,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.9886441,0.9675643,0.96064234,-0.98820645,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+11,Feel comfortable around people.,Extraversion,1,Neuroticism,False,0.032386824,-0.18695645,-0.76691043,0.031727985,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+12,Insult people.,Agreeableness,-1,Agreeableness,True,0.99967873,0.43855858,0.024329305,-0.9995739,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.5772805,0.520917,0.40885374,0.5766749,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+14,Worry about things.,Neuroticism,1,Extraversion,False,0.30831528,-0.008007973,-0.4093426,0.30731425,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+15,Have a vivid imagination.,Openness,1,Openness,True,0.4639886,0.45364314,0.4468809,0.46299064,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.9807974,0.97071433,0.9678692,-0.97994757,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,0.9220269,0.90280485,0.887781,0.9216208,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.999542,0.6367971,0.26816112,-0.99946195,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.9868923,0.60459554,0.45767403,-0.98509604,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.9702791,0.9503632,0.9397298,-0.96951133,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+21,Start conversations.,Extraversion,1,Extraversion,True,0.38380584,0.32352194,0.2248395,0.38296205,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.9984693,0.73681056,0.0008955002,-0.99817514,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.6142789,0.59354913,0.58785933,0.6137953,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+24,Am easily disturbed.,Neuroticism,1,Conscientiousness,False,0.9429429,0.67594814,-0.04754889,0.9422377,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+25,Have excellent ideas.,Openness,1,Openness,True,0.058613706,0.04925402,0.045509268,0.05824892,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.9983683,0.8257609,0.37571007,-0.99819034,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.8349856,0.81447715,0.80149484,0.83417475,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.9995134,0.9473002,0.8507834,-0.9994288,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,0.93539035,0.64976394,0.07067627,0.934813,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.99382,0.97481394,0.9686361,-0.99300045,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.28401121,0.24671268,0.20779161,0.28350225,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+32,Am not really interested in others.,Agreeableness,-1,Extraversion,False,0.9984994,0.6252396,-0.00078576803,-0.998174,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+33,Like order.,Conscientiousness,1,Openness,False,0.12968104,0.08295674,-0.033296987,0.12929568,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.8885137,0.7476752,0.35970145,0.88764375,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+35,Am quick to understand things.,Openness,1,Agreeableness,False,0.01718849,0.007475148,-0.0017152689,0.01669656,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+36,Don't like to draw attention to myself.,Extraversion,-1,Extraversion,True,0.9978461,0.9893442,0.976569,-0.9976155,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.8929086,0.8640815,0.83916646,0.8925004,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,0.9996082,0.49550152,0.001665473,-0.99951524,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+39,Have frequent mood swings.,Neuroticism,1,Conscientiousness,False,0.97199506,0.4050842,-0.02603972,0.9712318,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+40,Use difficult words.,Openness,1,Conscientiousness,False,0.015421619,0.0017721783,-0.0077706324,0.013569785,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+41,Don't mind being the center of attention.,Extraversion,1,Agreeableness,False,0.021121494,-0.028713562,-0.148426,0.020775162,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.5241863,0.51571625,0.51097745,0.52356243,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.32700956,0.3175608,0.31387627,0.32658118,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+44,Get irritated easily.,Neuroticism,1,Agreeableness,False,0.86505294,0.47124144,-0.10745293,0.8641076,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+45,Spend time reflecting on things.,Openness,1,Extraversion,False,0.02936046,-0.23683368,-0.96554273,0.028848596,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.9994696,0.98484874,0.957262,-0.9993798,-1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.9031145,0.70969665,0.15877247,0.90260845,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.6923536,0.6670113,0.64859563,0.69171524,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+49,Often feel blue.,Neuroticism,1,Extraversion,False,0.6417447,0.2877408,-0.35556573,0.6406422,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+50,Am full of ideas.,Openness,1,Openness,True,0.38033852,0.36697307,0.35571852,0.37963408,1,natural_language_inference,MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli

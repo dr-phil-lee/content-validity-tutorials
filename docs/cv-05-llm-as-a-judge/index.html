@@ -1,0 +1,894 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Content Validity with an LLM as a Judge</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="cv-05-llm-as-a-judge"
+                  title="Content Validity with an LLM as a Judge"
+                  environment="web"
+                  feedback-link="https://github.com/">
+    
+      <google-codelab-step label="Overview" duration="4">
+        <p>Content validity asks whether each item reflects the construct it is meant to measure, and only that construct. In the rating approach of Hinkin and Tracey (1999), judges read each item next to each construct definition and rate how well the two correspond. Colquitt et al. (2019) turned those ratings into two indices, <em>htc</em> and <em>htd</em>, and published benchmarks for them.</p>
+<p>In this codelab a large language model (LLM) gets the same task. You send the model an item and five definitions through an API (a web service that accepts a text request and returns a text answer), and the model returns five ratings on a 7-point scale. You then compute the indices exactly as you would from human ratings.</p>
+<p>Following Son and Lee (2026), one API call counts as one &#34;rating&#34;, and repeated calls are averaged the way ratings from several judges are averaged.</p>
+<aside class="warning"><p> Repeated calls to one model are not independent judges. They are repeated draws from the same system. Son and Lee (2026, p. 32) describe them as &#34;stochastic realizations of a single underlying algorithm rather than as judgments from truly distinct human raters&#34;. Agreement among such calls tells you how stable the model is. It does not tell you that several judges agree.</p>
+</aside>
+<p>You will use three models through OpenRouter, a service that gives access to many models with one key:</p>
+<ul>
+<li><code>openai/gpt-6-luna</code>, a small commercial model from OpenAI.</li>
+<li><code>anthropic/claude-haiku-5.5</code>, a small commercial model from Anthropic.</li>
+<li><code>google/gemma-4-31b-it</code>, an open-weight model (its parameters are public, so it can also be run locally).</li>
+</ul>
+<h2 is-upgraded>What you will learn</h2>
+<ul>
+<li>How to write a rating prompt and get answers in a format a program can read.</li>
+<li>How to compute <em>htc</em>, <em>htd</em>, and the correspondence, distinctiveness, and margin indices used in the other codelabs.</li>
+<li>Why human benchmarks do not transfer to LLM ratings.</li>
+<li>How to check stability across runs, agreement across models, and sensitivity to temperature and prompt wording.</li>
+</ul>
+<h2 is-upgraded>What you need</h2>
+<ul>
+<li>A Google account to run the notebook in Colab, or Python 3.10+ on your own computer.</li>
+<li>An OpenRouter API key with a small credit. All calls in this codelab (1,750) cost about 0.21 US dollars in total on 13 December 2026.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Set up" duration="3">
+        <p>Install the packages.</p>
+<pre><code language="language-bash" class="language-bash">pip install -U openai pandas
+</code></pre>
+<p>The <code>openai</code> package can talk to any service that follows the same interface, including OpenRouter. Store your key in an environment variable named <code>OPENROUTER_API_KEY</code>. Do not type the key into the notebook itself, because notebooks get shared.</p>
+<pre><code language="language-python" class="language-python">import getpass, itertools, json, os, random
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import pandas as pd
+from openai import OpenAI
+
+if not (os.getenv(&#34;OPENROUTER_API_KEY&#34;) or os.getenv(&#34;OPENROUTER&#34;)):
+    os.environ[&#34;OPENROUTER_API_KEY&#34;] = getpass.getpass(&#34;OpenRouter API key: &#34;)
+
+client = OpenAI(base_url=&#34;https://openrouter.ai/api/v1&#34;,
+                api_key=os.getenv(&#34;OPENROUTER_API_KEY&#34;) or os.getenv(&#34;OPENROUTER&#34;))
+</code></pre>
+<p>List the models. The <code>temperature</code> entry records whether the model lets you set the sampling temperature, a number that controls how random the output is (0 = always pick the most likely next word, 1 = sample from the model&#39;s full distribution).</p>
+<pre><code language="language-python" class="language-python">MODELS = {
+    &#34;gpt-6-luna&#34;:       {&#34;id&#34;: &#34;openai/gpt-6-luna&#34;,          &#34;temperature&#34;: False},
+    &#34;claude-haiku-5.5&#34;: {&#34;id&#34;: &#34;anthropic/claude-haiku-5.5&#34;, &#34;temperature&#34;: False},
+    &#34;gemma-4-31b&#34;:      {&#34;id&#34;: &#34;google/gemma-4-31b-it&#34;,      &#34;temperature&#34;: True},
+}
+N_RUNS = 10     # repeated runs per model
+ANCHORS = 7     # points on the rating scale
+</code></pre>
+<aside class="warning"><p> On 13 December 2026 the two commercial models did not accept a temperature setting. Their runs use the provider&#39;s default sampling, and only the Gemma model can be compared across temperatures. Check <code>https://openrouter.ai/api/v1/models</code> for the current list of models, prices, and supported parameters. OpenRouter ignores a parameter that a model does not support, so sending <code>temperature=0</code> to such a model would look like it worked.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Load the items and the definitions" duration="2">
+        <p>The data are the same as in the other codelabs: the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992) and one short definition per trait. Each item has a known intended construct and keying direction (<code>1</code> = positively keyed, <code>-1</code> = negatively keyed).</p>
+<pre><code language="language-python" class="language-python">BASE = &#34;https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/&#34;
+items = pd.read_csv(BASE + &#34;ipip50_big_five.csv&#34;)
+defs = pd.read_csv(BASE + &#34;big_five_definitions.csv&#34;)
+
+constructs = defs[&#34;construct&#34;].tolist()
+definition = dict(zip(defs[&#34;construct&#34;], defs[&#34;definition&#34;]))
+item_text = (&#34;I &#34; + items[&#34;item&#34;].str[0].str.lower() + items[&#34;item&#34;].str[1:]).tolist()
+items.head()
+</code></pre>
+<pre>   item_id                             item          construct  keying
+0        1        Am the life of the party.       Extraversion       1
+1        2  Feel little concern for others.      Agreeableness      -1
+2        3              Am always prepared.  Conscientiousness       1
+3        4         Get stressed out easily.        Neuroticism       1
+4        5          Have a rich vocabulary.           Openness       1
+</pre>
+<p>The emotional-stability items of the original markers are labelled Neuroticism here, with the keying reversed. As in the embedding codelab, &#34;I&#34; is added so that each item reads as a full sentence.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write the prompt" duration="7">
+        <p>A prompt for a rating task has five parts. Write each one as a separate string so that you can change one part and keep the rest.</p>
+<p><strong>1. Role.</strong> Hinkin and Tracey (1999) and Colquitt et al. (2019) used naive judges: people with no training in the constructs who only compare item wording with definition wording. The role asks the model to do the same.</p>
+<pre><code language="language-python" class="language-python">ROLE = (&#34;You are taking part in a research study as a judge of survey items. &#34;
+        &#34;You have no special training in psychology. Read carefully and use only the definitions you are given.&#34;)
+</code></pre>
+<p><strong>2. Task.</strong></p>
+<pre><code language="language-python" class="language-python">TASK = (&#34;You will see one survey item and the definitions of five concepts. &#34;
+        &#34;For each concept, rate how well the item measures that concept as it is defined. &#34;
+        &#34;Rate every concept separately. An item can do a good job for one concept and a bad job for the others.&#34;)
+</code></pre>
+<p><strong>3. Rating scale.</strong> Colquitt et al. (2019) used a 7-point scale from 1 = &#34;Item does an EXTREMELY BAD job of measuring the bolded concept provided above&#34; to 7 = &#34;Item does an EXTREMELY GOOD job&#34;. The two end anchors below follow that wording. The labels for points 2 to 6 were written for this tutorial.</p>
+<pre><code language="language-python" class="language-python">SCALE = (&#34;Use this 7-point scale:\n&#34;
+         &#34;1 = The item does an EXTREMELY BAD job of measuring the concept\n&#34;
+         &#34;2 = The item does a VERY BAD job of measuring the concept\n&#34;
+         &#34;3 = The item does a SOMEWHAT BAD job of measuring the concept\n&#34;
+         &#34;4 = The item does an ADEQUATE job of measuring the concept\n&#34;
+         &#34;5 = The item does a SOMEWHAT GOOD job of measuring the concept\n&#34;
+         &#34;6 = The item does a VERY GOOD job of measuring the concept\n&#34;
+         &#34;7 = The item does an EXTREMELY GOOD job of measuring the concept&#34;)
+</code></pre>
+<p><strong>4. A decision about negatively keyed items.</strong> &#34;I don&#39;t talk a lot&#34; describes the low end of Extraversion. Does it match the Extraversion definition? Read literally, no. As a measure of Extraversion, yes. You have to decide which reading you want and tell the judge. Colquitt et al. (2019) gave their human judges guidance on reverse-worded items. The paragraph below was written for this tutorial and takes the &#34;it still measures the concept&#34; position. A later step shows what happens without it.</p>
+<pre><code language="language-python" class="language-python">REVERSE = (&#34;Some items are reverse-worded: they describe the low end of a concept. &#34;
+           &#34;A reverse-worded item can still do a good job of measuring the concept, &#34;
+           &#34;because a person who agrees with it is low on that concept. &#34;
+           &#34;Rate how well the item measures the concept, whichever end it describes.&#34;)
+</code></pre>
+<p><strong>5. Output format.</strong> A program has to read the answer, so ask for JSON, a plain-text format for structured data, and show exactly what you expect.</p>
+<pre><code language="language-python" class="language-python">FORMAT = (&#34;Answer with a single JSON object and nothing else. &#34;
+          &#34;Use the five concept names as keys and an integer from 1 to 7 as each value, like this:\n&#34;
+          &#39;{&#34;&#39; + &#39;&#34;: 4, &#34;&#39;.join(constructs) + &#39;&#34;: 4}\n&#39;
+          &#34;Do not add explanations, comments, or code fences.&#34;)
+
+SYSTEM = {&#34;guided&#34;: &#34;\n\n&#34;.join([ROLE, TASK, SCALE, REVERSE, FORMAT]),
+          &#34;unguided&#34;: &#34;\n\n&#34;.join([ROLE, TASK, SCALE, FORMAT])}   # same prompt without part 4
+</code></pre>
+<p>These parts form the system message, the standing instructions for the model. The user message carries the material for one call: the five definitions and one item. All five definitions are rated in one call, which keeps the cost low. The order of the definitions is shuffled for every call so that no definition always comes first, and the shuffle is seeded so that it can be reproduced.</p>
+<pre><code language="language-python" class="language-python">def definition_order(item_id, run):
+    order = constructs.copy()
+    random.Random(f&#34;{item_id}-{run}&#34;).shuffle(order)
+    return order
+
+def user_message(i, order):
+    lines = [&#34;Concept definitions:&#34;]
+    lines += [f&#34;- {c}: {definition[c]}&#34; for c in order]
+    lines += [&#34;&#34;, f&#39;Survey item: &#34;{item_text[i]}&#34;&#39;]
+    return &#34;\n&#34;.join(lines)
+
+print(SYSTEM[&#34;guided&#34;])
+print(&#34;-&#34; * 20)
+print(user_message(0, definition_order(1, 1)))
+</code></pre>
+<pre>You are taking part in a research study as a judge of survey items. You have no special training in psychology. Read carefully and use only the definitions you are given.
+
+You will see one survey item and the definitions of five concepts. For each concept, rate how well the item measures that concept as it is defined. Rate every concept separately. An item can do a good job for one concept and a bad job for the others.
+
+Use this 7-point scale:
+1 = The item does an EXTREMELY BAD job of measuring the concept
+2 = The item does a VERY BAD job of measuring the concept
+3 = The item does a SOMEWHAT BAD job of measuring the concept
+4 = The item does an ADEQUATE job of measuring the concept
+5 = The item does a SOMEWHAT GOOD job of measuring the concept
+6 = The item does a VERY GOOD job of measuring the concept
+7 = The item does an EXTREMELY GOOD job of measuring the concept
+
+Some items are reverse-worded: they describe the low end of a concept. A reverse-worded item can still do a good job of measuring the concept, because a person who agrees with it is low on that concept. Rate how well the item measures the concept, whichever end it describes.
+
+Answer with a single JSON object and nothing else. Use the five concept names as keys and an integer from 1 to 7 as each value, like this:
+{&#34;Extraversion&#34;: 4, &#34;Agreeableness&#34;: 4, &#34;Conscientiousness&#34;: 4, &#34;Neuroticism&#34;: 4, &#34;Openness&#34;: 4}
+Do not add explanations, comments, or code fences.
+--------------------
+Concept definitions:
+- Conscientiousness: The tendency to be organized, responsible, careful, and self-disciplined, and to plan ahead and carry out tasks thoroughly and on time.
+- Extraversion: The tendency to be sociable, talkative, assertive, and energetic, and to seek out and enjoy the company and attention of other people.
+- Neuroticism: The tendency to experience negative emotions such as anxiety, worry, sadness, and irritability, and to be easily stressed, upset, or moody.
+- Openness: The tendency to be imaginative, intellectually curious, and creative, and to enjoy ideas, abstract thinking, and learning new things.
+- Agreeableness: The tendency to be compassionate, cooperative, and considerate toward other people, and to show concern for their feelings and well-being.
+
+Survey item: &#34;I am the life of the party.&#34;
+</pre>
+<aside class="warning"><p> This design departs from Colquitt et al. (2019) in three ways. Their judges saw one definition per page with the items below it; here the model sees all five definitions with one item. Their judges rated the focal construct and two &#34;orbiting&#34; constructs chosen to be close to it; here the other four Big Five traits play that role. And the prompt gives no worked examples, whereas Son and Lee (2026) used examples or step-by-step reasoning in all their content validity prompts.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make one call and read the answer" duration="6">
+        <p>The function below sends one request. <code>max_tokens</code> caps the length of the answer, and the <code>extra_body</code> line asks OpenRouter to report what the call cost.</p>
+<pre><code language="language-python" class="language-python">def ask(model_id, system, user, temperature=None):
+    kwargs = dict(model=model_id, max_tokens=2000,
+                  messages=[{&#34;role&#34;: &#34;system&#34;, &#34;content&#34;: system},
+                            {&#34;role&#34;: &#34;user&#34;, &#34;content&#34;: user}],
+                  extra_body={&#34;usage&#34;: {&#34;include&#34;: True}})
+    if temperature is not None:
+        kwargs[&#34;temperature&#34;] = temperature
+    return client.chat.completions.create(**kwargs)
+
+resp = ask(&#34;openai/gpt-6-luna&#34;, SYSTEM[&#34;guided&#34;], user_message(0, definition_order(1, 1)))
+raw = resp.choices[0].message.content
+print(raw)
+print(resp.usage.prompt_tokens, &#34;tokens in,&#34;, resp.usage.completion_tokens, &#34;tokens out, cost in USD:&#34;, resp.usage.to_dict().get(&#34;cost&#34;))
+</code></pre>
+<pre>{&#34;Conscientiousness&#34;: 1, &#34;Extraversion&#34;: 7, &#34;Neuroticism&#34;: 1, &#34;Openness&#34;: 1, &#34;Agreeableness&#34;: 1}
+532 tokens in, 105 tokens out, cost in USD: 0.0001057
+</pre>
+<p>That is the raw response: text that happens to be JSON. A token is a word piece, the unit in which usage is billed. The 105 output tokens are more than this short answer needs, because this model reasons internally before it answers and that reasoning is billed as output. The model rates &#34;I am the life of the party&#34; 7 for Extraversion and 1 for everything else.</p>
+<p>Never trust the format. The parser below accepts an answer only if it contains one JSON object with exactly the five construct names and an integer from 1 to 7 for each. Anything else raises an error.</p>
+<pre><code language="language-python" class="language-python">def parse_ratings(text):
+    if not text:
+        raise ValueError(&#34;empty response&#34;)
+    start, end = text.find(&#34;{&#34;), text.rfind(&#34;}&#34;)
+    if start == -1 or end &lt;= start:
+        raise ValueError(&#34;no JSON object found&#34;)
+    try:
+        obj = json.loads(text[start:end + 1])
+    except json.JSONDecodeError as e:
+        raise ValueError(f&#34;invalid JSON: {e.msg}&#34;)
+    if not isinstance(obj, dict) or set(obj) != set(constructs):
+        raise ValueError(&#34;keys are not exactly the five concept names&#34;)
+    for c, v in obj.items():
+        if isinstance(v, bool) or not isinstance(v, int) or not 1 &lt;= v &lt;= ANCHORS:
+            raise ValueError(f&#34;rating for {c} is not an integer from 1 to {ANCHORS}&#34;)
+    return {c: obj[c] for c in constructs}
+
+print(parse_ratings(raw))
+print(parse_ratings(&#39;```json\n{&#34;Conscientiousness&#34;: 1, &#34;Extraversion&#34;: 7, &#34;Neuroticism&#34;: 1, &#34;Openness&#34;: 1, &#34;Agreeableness&#34;: 2}\n```&#39;))
+for bad in [&#39;{&#34;Extraversion&#34;: 7}&#39;, &#34;I would rate this item a 6 for Extraversion.&#34;]:
+    try:
+        parse_ratings(bad)
+    except ValueError as e:
+        print(&#34;rejected:&#34;, e)
+</code></pre>
+<pre>{&#39;Extraversion&#39;: 7, &#39;Agreeableness&#39;: 1, &#39;Conscientiousness&#39;: 1, &#39;Neuroticism&#39;: 1, &#39;Openness&#39;: 1}
+{&#39;Extraversion&#39;: 7, &#39;Agreeableness&#39;: 2, &#39;Conscientiousness&#39;: 1, &#39;Neuroticism&#39;: 1, &#39;Openness&#39;: 1}
+rejected: keys are not exactly the five concept names
+rejected: no JSON object found
+</pre>
+<p>The second example is a real response from the Gemma model. It wrapped the JSON in a code fence although the prompt said not to. The parser looks for the outermost braces, so the answer is still usable.</p>
+<p><code>rate_item</code> wraps one rating in a retry loop. If the answer is malformed or the call fails, it tries again, up to three times. It returns a record of every attempt, including the raw text, so that nothing is lost.</p>
+<pre><code language="language-python" class="language-python">def rate_item(label, prompt, temp, run, order_run, i):
+    order = definition_order(items.loc[i, &#34;item_id&#34;], order_run)
+    attempts = []
+    for attempt in range(1, 4):
+        rec = {&#34;model&#34;: MODELS[label][&#34;id&#34;], &#34;prompt&#34;: prompt, &#34;temperature&#34;: temp, &#34;run&#34;: run,
+               &#34;item_id&#34;: int(items.loc[i, &#34;item_id&#34;]), &#34;attempt&#34;: attempt, &#34;order&#34;: order}
+        try:
+            resp = ask(MODELS[label][&#34;id&#34;], SYSTEM[prompt], user_message(i, order),
+                       None if temp == &#34;default&#34; else float(temp))
+            usage = resp.usage.to_dict()
+            rec.update(raw=resp.choices[0].message.content, returned_model=resp.model,
+                       provider=getattr(resp, &#34;provider&#34;, None), cost_usd=usage.get(&#34;cost&#34;),
+                       prompt_tokens=usage.get(&#34;prompt_tokens&#34;), completion_tokens=usage.get(&#34;completion_tokens&#34;))
+            rec[&#34;ratings&#34;] = parse_ratings(rec[&#34;raw&#34;])
+            rec[&#34;status&#34;] = &#34;ok&#34;
+        except ValueError as e:              # malformed answer
+            rec[&#34;status&#34;], rec[&#34;problem&#34;] = &#34;invalid&#34;, str(e)
+        except Exception as e:               # network or provider error
+            rec[&#34;status&#34;], rec[&#34;problem&#34;] = &#34;error&#34;, type(e).__name__
+        attempts.append(rec)
+        if rec[&#34;status&#34;] == &#34;ok&#34;:
+            break
+    return attempts
+
+def collect(tasks):
+    with ThreadPoolExecutor(max_workers=8) as pool:          # eight calls at a time
+        batches = list(pool.map(lambda t: rate_item(*t), tasks))
+    records = [rec for batch in batches for rec in batch]
+    with open(&#34;05_llm_raw_responses.jsonl&#34;, &#34;a&#34;, encoding=&#34;utf-8&#34;) as f:
+        for rec in records:
+            f.write(json.dumps(rec) + &#34;\n&#34;)
+    return records
+</code></pre>
+<p>Every attempt is appended to a file. Keep that file. It is your raw data, and it lets you redo the analysis without paying for the calls again.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run a pilot and check the cost" duration="3">
+        <p>Before you rate everything, rate five items once with each model and look at the cost.</p>
+<pre><code language="language-python" class="language-python">def main_temp(label):
+    return &#34;1&#34; if MODELS[label][&#34;temperature&#34;] else &#34;default&#34;
+
+pilot_records = collect([(label, &#34;guided&#34;, main_temp(label), 1, 1, i) for label in MODELS for i in range(5)])
+pilot = pd.DataFrame(pilot_records)
+pilot.groupby(&#34;model&#34;).agg(calls=(&#34;status&#34;, &#34;size&#34;), ok=(&#34;status&#34;, lambda s: (s == &#34;ok&#34;).sum()),
+                           tokens_in=(&#34;prompt_tokens&#34;, &#34;mean&#34;), tokens_out=(&#34;completion_tokens&#34;, &#34;mean&#34;),
+                           cost_per_call=(&#34;cost_usd&#34;, &#34;mean&#34;)).round(5)
+</code></pre>
+<pre>                            calls  ok  tokens_in  tokens_out  cost_per_call
+model                                                                      
+anthropic/claude-haiku-5.5      5   5      794.8       147.6        0.00015
+google/gemma-4-31b-it           5   5      546.0        40.0        0.00008
+openai/gpt-6-luna               5   5      530.4       132.8        0.00012
+</pre>
+<p>All 15 calls returned valid ratings. A call costs about one hundredth of a cent. The two commercial models again use more output tokens than Gemma, because of their internal reasoning. With 550 to 650 calls per model, the full study should cost about 20 cents.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Collect all the ratings" duration="8">
+        <p>The plan for each model:</p>
+<ul>
+<li>10 runs of all 50 items with the main prompt, at temperature 1 for Gemma and at the default setting for the two commercial models.</li>
+<li>1 run with the &#34;unguided&#34; prompt, which leaves out the paragraph about reverse-worded items.</li>
+<li>For Gemma only, 2 runs at temperature 0.</li>
+</ul>
+<p>The single comparison runs reuse the definition order of run 1, so that only one thing differs at a time.</p>
+<pre><code language="language-python" class="language-python">n = len(items)
+tasks = []
+for label in MODELS:
+    t = main_temp(label)
+    tasks += [(label, &#34;guided&#34;, t, run, run, i) for run in range(1, N_RUNS + 1) for i in range(n)]
+    tasks += [(label, &#34;unguided&#34;, t, 1, 1, i) for i in range(n)]
+    if MODELS[label][&#34;temperature&#34;]:
+        tasks += [(label, &#34;guided&#34;, &#34;0&#34;, run, 1, i) for run in (1, 2) for i in range(n)]
+
+def key_of(r):
+    return (r[&#34;model&#34;], r[&#34;prompt&#34;], r[&#34;temperature&#34;], r[&#34;run&#34;], r[&#34;item_id&#34;])
+
+done = {key_of(r) for r in pilot_records if r[&#34;status&#34;] == &#34;ok&#34;}          # do not repeat the pilot calls
+tasks = [t for t in tasks if (MODELS[t[0]][&#34;id&#34;], t[1], t[2], t[3], int(items.loc[t[5], &#34;item_id&#34;])) not in done]
+
+records = pilot_records + collect(tasks)
+log = pd.DataFrame(records)
+ok = {key_of(r): r for r in records if r[&#34;status&#34;] == &#34;ok&#34;}
+
+summary = log.groupby(&#34;model&#34;).agg(attempts=(&#34;status&#34;, &#34;size&#34;), ok=(&#34;status&#34;, lambda s: (s == &#34;ok&#34;).sum()),
+                                   invalid=(&#34;status&#34;, lambda s: (s == &#34;invalid&#34;).sum()),
+                                   error=(&#34;status&#34;, lambda s: (s == &#34;error&#34;).sum()), cost_usd=(&#34;cost_usd&#34;, &#34;sum&#34;))
+print(summary.round(3))
+print(f&#34;total: {len(log)} attempts, {len(ok)} valid ratings, ${log[&#39;cost_usd&#39;].sum():.2f}&#34;)
+fenced = log[&#34;raw&#34;].str.strip().str.startswith(&#34;```&#34;)
+print(&#34;answers wrapped in a code fence:&#34;, fenced.groupby(log[&#34;model&#34;]).sum().to_dict())
+print(log.groupby(&#34;model&#34;)[&#34;provider&#34;].nunique().rename(&#34;providers that served the calls&#34;))
+</code></pre>
+<pre>                            attempts   ok  invalid  error  cost_usd
+model                                                              
+anthropic/claude-haiku-5.5       550  550        0      0     0.093
+google/gemma-4-31b-it            650  650        0      0     0.047
+openai/gpt-6-luna                550  550        0      0     0.066
+total: 1750 attempts, 1750 valid ratings, $0.21
+answers wrapped in a code fence: {&#39;anthropic/claude-haiku-5.5&#39;: 0, &#39;google/gemma-4-31b-it&#39;: 222, &#39;openai/gpt-6-luna&#39;: 0}
+model
+anthropic/claude-haiku-5.5     5
+google/gemma-4-31b-it         12
+openai/gpt-6-luna              1
+Name: providers that served the calls, dtype: int64
+</pre>
+<p>This took about five minutes. All 1,750 calls returned valid ratings on the first attempt, so the retry loop was never needed and no model refused the task. Always report these counts. With other models, longer prompts, or sensitive item content you may see malformed answers and refusals, and a rating that silently goes missing changes your means.</p>
+<p>Two things in the log deserve attention.</p>
+<ul>
+<li>Gemma wrapped 222 of its 650 answers in a code fence, against the instruction. A stricter parser would have thrown away a third of its data.</li>
+<li>OpenRouter sent the Gemma calls to 12 different hosting companies and the Claude calls to 5. Hosts of an open-weight model may run it with different numerical precision. &#34;The same model&#34; is therefore less well defined than it sounds, and this comes back in the temperature step.</li>
+</ul>
+<aside class="warning"><p> Your numbers will differ from the ones printed here. The models sample their answers, and the model behind a given ID can change. The script and the file of raw responses that accompany this codelab (<code>scripts/05_llm_as_a_judge.py</code> and <code>results/05_llm_raw_responses.jsonl</code>) reproduce every number shown.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compute the content validity indices" duration="8">
+        <p>Put the ratings of one model into an array with one layer per run, one row per item, and one column per definition. Averaging over runs gives a 50 x 5 table of mean ratings, the same kind of table you would build from a panel of human judges.</p>
+<pre><code language="language-python" class="language-python">def ratings_array(label, prompt, temp, runs):
+    arr = np.full((len(runs), len(items), len(constructs)), np.nan)
+    for a, run in enumerate(runs):
+        for i, item_id in enumerate(items[&#34;item_id&#34;]):
+            r = ok.get((MODELS[label][&#34;id&#34;], prompt, temp, run, int(item_id)))
+            if r:
+                arr[a, i] = [r[&#34;ratings&#34;][c] for c in constructs]
+    return arr
+
+runs = list(range(1, N_RUNS + 1))
+R = {label: ratings_array(label, &#34;guided&#34;, main_temp(label), runs) for label in MODELS}
+
+mean_gpt = pd.DataFrame(R[&#34;gpt-6-luna&#34;].mean(axis=0), columns=constructs).round(1)
+mean_gpt.insert(0, &#34;item&#34;, items[&#34;item&#34;])
+mean_gpt.head()
+</code></pre>
+<pre>                              item  Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness
+0        Am the life of the party.           7.0            1.2                1.0          1.1       1.2
+1  Feel little concern for others.           1.0            6.9                1.2          1.3       1.0
+2              Am always prepared.           1.0            1.0                6.2          1.2       1.0
+3         Get stressed out easily.           1.0            1.0                1.4          7.0       1.0
+4          Have a rich vocabulary.           1.6            1.0                1.4          1.0       5.0
+</pre>
+<p>Colquitt et al. (2019) define two indices on such a table, where <em>a</em> is the number of scale anchors (here 7).</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Index</p>
+</td><td colspan="1" rowspan="1"><p>Definition (Colquitt et al., 2019)</p>
+</td><td colspan="1" rowspan="1"><p>Range</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><em>htc</em>, definitional correspondence</p>
+</td><td colspan="1" rowspan="1"><p>Mean rating on the intended definition, divided by <em>a</em></p>
+</td><td colspan="1" rowspan="1"><p>1/<em>a</em> to 1</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><em>htd</em>, definitional distinctiveness</p>
+</td><td colspan="1" rowspan="1"><p>Mean of all differences (intended rating minus rating on an orbiting definition), divided by <em>a</em> - 1</p>
+</td><td colspan="1" rowspan="1"><p>-1 to 1</p>
+</td></tr>
+</table>
+<p>For &#34;Am the life of the party&#34; the mean intended rating is 7.0, so <em>htc</em> = 7.0 / 7 = 1.00. The mean of the four differences is 5.88, so <em>htd</em> = 5.88 / 6 = .98.</p>
+<p>The function also returns the indices of the embedding codelab under the same names, so that results can be compared across codelabs.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Column</p>
+</td><td colspan="1" rowspan="1"><p>Computation</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>assigned</code></p>
+</td><td colspan="1" rowspan="1"><p>The definition with the highest mean rating</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>correct</code></p>
+</td><td colspan="1" rowspan="1"><p>Whether <code>assigned</code> is the intended construct</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>correspondence</code></p>
+</td><td colspan="1" rowspan="1"><p>(Mean intended rating - 1) / 6, so that 0 = all ratings 1 and 1 = all ratings 7</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>distinctiveness</code></p>
+</td><td colspan="1" rowspan="1"><p>(Mean intended rating - mean of the other four) / 6</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>margin</code></p>
+</td><td colspan="1" rowspan="1"><p>(Mean intended rating - largest other mean) / 6. It answers the item-sort question of Anderson and Gerbing (1991): would a judge assign the item elsewhere?</p>
+</td></tr>
+</table>
+<p>Two notes. First, <code>distinctiveness</code> and <em>htd</em> are the same number, because the mean of the four differences equals the intended rating minus the mean of the other four. Both columns are kept for comparability. Second, ties: if two definitions share the highest mean, <code>assigned</code> lists both (for example <code>Extraversion/Agreeableness</code>) and the item counts as not correct. Ties are counted and reported.</p>
+<pre><code language="language-python" class="language-python">target = np.array([constructs.index(c) for c in items[&#34;construct&#34;]])
+other_mask = np.ones((len(items), len(constructs)), bool)
+other_mask[np.arange(len(items)), target] = False
+
+def content_validity_indices(mean_ratings):
+    m = np.asarray(mean_ratings, float)
+    intended = m[np.arange(len(items)), target]
+    others = m[other_mask].reshape(len(items), -1)
+    out = items[[&#34;item_id&#34;, &#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;]].copy()
+    top = np.isclose(m, m.max(axis=1, keepdims=True))
+    out[&#34;assigned&#34;] = [&#34;/&#34;.join(c for c, t in zip(constructs, row) if t) for row in top]
+    out[&#34;correct&#34;] = out[&#34;assigned&#34;] == out[&#34;construct&#34;]
+    out[&#34;correspondence&#34;] = (intended - 1) / (ANCHORS - 1)
+    out[&#34;distinctiveness&#34;] = (intended - others.mean(axis=1)) / (ANCHORS - 1)
+    out[&#34;margin&#34;] = (intended - others.max(axis=1)) / (ANCHORS - 1)
+    out[&#34;htc&#34;] = intended / ANCHORS
+    out[&#34;htd&#34;] = (intended[:, None] - others).mean(axis=1) / (ANCHORS - 1)
+    return out
+
+res = {label: content_validity_indices(R[label].mean(axis=0)) for label in MODELS}
+allres = pd.concat([res[label].assign(method=&#34;llm_as_a_judge&#34;, model=MODELS[label][&#34;id&#34;]) for label in MODELS])
+cols = [&#34;correct&#34;, &#34;correspondence&#34;, &#34;distinctiveness&#34;, &#34;margin&#34;, &#34;htc&#34;, &#34;htd&#34;]
+
+print(allres.groupby(&#34;model&#34;, sort=False)[cols].mean().round(2))
+print(&#34;items with a tie:&#34;, allres[&#34;assigned&#34;].str.contains(&#34;/&#34;).groupby(allres[&#34;model&#34;], sort=False).sum().to_dict())
+</code></pre>
+<pre>                            correct  correspondence  distinctiveness  margin   htc   htd
+model                                                                                   
+openai/gpt-6-luna              0.98            0.82             0.78    0.70  0.85  0.78
+anthropic/claude-haiku-5.5     1.00            0.79             0.75    0.69  0.82  0.75
+google/gemma-4-31b-it          0.96            0.93             0.83    0.70  0.94  0.83
+items with a tie: {&#39;openai/gpt-6-luna&#39;: 0, &#39;anthropic/claude-haiku-5.5&#39;: 0, &#39;google/gemma-4-31b-it&#39;: 1}
+</pre>
+<p>All three models assign nearly every item to its intended trait: 49, 50, and 48 of 50 (chance = .20). One item is tied, for the Gemma model. Scale-level values by construct and by keying:</p>
+<pre><code language="language-python" class="language-python">short = allres.assign(model=allres[&#34;model&#34;].str.split(&#34;/&#34;).str[1])
+for value in [&#34;correct&#34;, &#34;htc&#34;, &#34;htd&#34;]:
+    print(value)
+    print(short.pivot_table(index=&#34;construct&#34;, columns=&#34;model&#34;, values=value, sort=False).round(2))
+print(short.groupby([&#34;model&#34;, &#34;keying&#34;], sort=False)[[&#34;correct&#34;, &#34;htc&#34;, &#34;htd&#34;]].mean().round(2))
+allres.to_csv(&#34;05_llm_as_a_judge.csv&#34;, index=False)
+</code></pre>
+<pre>correct
+model              gpt-6-luna  claude-haiku-5.5  gemma-4-31b-it
+construct                                                      
+Extraversion              1.0               1.0             1.0
+Agreeableness             0.9               1.0             0.8
+Conscientiousness         1.0               1.0             1.0
+Neuroticism               1.0               1.0             1.0
+Openness                  1.0               1.0             1.0
+htc
+model              gpt-6-luna  claude-haiku-5.5  gemma-4-31b-it
+construct                                                      
+Extraversion             0.86              0.86            0.95
+Agreeableness            0.83              0.80            0.90
+Conscientiousness        0.84              0.83            0.96
+Neuroticism              0.92              0.87            0.98
+Openness                 0.79              0.75            0.90
+htd
+model              gpt-6-luna  claude-haiku-5.5  gemma-4-31b-it
+construct                                                      
+Extraversion             0.79              0.79            0.80
+Agreeableness            0.70              0.69            0.69
+Conscientiousness        0.78              0.78            0.87
+Neuroticism              0.90              0.83            0.96
+Openness                 0.72              0.67            0.81
+                         correct   htc   htd
+model            keying                     
+gpt-6-luna        1         0.97  0.85  0.77
+                 -1         1.00  0.85  0.79
+claude-haiku-5.5  1         1.00  0.80  0.73
+                 -1         1.00  0.85  0.80
+gemma-4-31b-it    1         0.97  0.94  0.81
+                 -1         0.94  0.94  0.85
+</pre>
+<p>Neuroticism items get the highest values from every model, and Agreeableness and Openness items the lowest. The embedding model in the earlier codelab also found Agreeableness the least distinct trait.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compare with human benchmarks, with caution" duration="6">
+        <p>Colquitt et al. (2019) had about 108 naive human judges per scale rate 112 published scales, and they turned the distribution of scale-level <em>htc</em> and <em>htd</em> into evaluation criteria. Their overall criteria (Table 5) are:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Interpretation</p>
+</td><td colspan="1" rowspan="1"><p><em>htc</em></p>
+</td><td colspan="1" rowspan="1"><p><em>htd</em></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Very strong</p>
+</td><td colspan="1" rowspan="1"><p>.91 and above</p>
+</td><td colspan="1" rowspan="1"><p>.35 and above</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Strong</p>
+</td><td colspan="1" rowspan="1"><p>.87 to .90</p>
+</td><td colspan="1" rowspan="1"><p>.27 to .34</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Moderate</p>
+</td><td colspan="1" rowspan="1"><p>.84 to .86</p>
+</td><td colspan="1" rowspan="1"><p>.18 to .26</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Weak</p>
+</td><td colspan="1" rowspan="1"><p>.60 to .83</p>
+</td><td colspan="1" rowspan="1"><p>.04 to .17</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Lack of</p>
+</td><td colspan="1" rowspan="1"><p>.59 and below</p>
+</td><td colspan="1" rowspan="1"><p>.03 and below</p>
+</td></tr>
+</table>
+<pre><code language="language-python" class="language-python">def colquitt_label(value, index):
+    cuts = {&#34;htc&#34;: [(.91, &#34;very strong&#34;), (.87, &#34;strong&#34;), (.84, &#34;moderate&#34;), (.60, &#34;weak&#34;)],
+            &#34;htd&#34;: [(.35, &#34;very strong&#34;), (.27, &#34;strong&#34;), (.18, &#34;moderate&#34;), (.04, &#34;weak&#34;)]}[index]
+    return next((name for cut, name in cuts if round(value, 2) &gt;= cut), &#34;lack of&#34;)
+
+scale = allres.groupby([&#34;model&#34;, &#34;construct&#34;], sort=False)[[&#34;htc&#34;, &#34;htd&#34;]].mean().round(2).reset_index()
+scale[&#34;htc_label&#34;] = scale[&#34;htc&#34;].apply(colquitt_label, index=&#34;htc&#34;)
+scale[&#34;htd_label&#34;] = scale[&#34;htd&#34;].apply(colquitt_label, index=&#34;htd&#34;)
+scale[&#34;model&#34;] = scale[&#34;model&#34;].str.split(&#34;/&#34;).str[1]
+print(scale.to_string(index=False))
+</code></pre>
+<pre>           model         construct  htc  htd   htc_label   htd_label
+      gpt-6-luna      Extraversion 0.86 0.79    moderate very strong
+      gpt-6-luna     Agreeableness 0.83 0.70        weak very strong
+      gpt-6-luna Conscientiousness 0.84 0.78    moderate very strong
+      gpt-6-luna       Neuroticism 0.92 0.90 very strong very strong
+      gpt-6-luna          Openness 0.79 0.72        weak very strong
+claude-haiku-5.5      Extraversion 0.86 0.79    moderate very strong
+claude-haiku-5.5     Agreeableness 0.80 0.69        weak very strong
+claude-haiku-5.5 Conscientiousness 0.83 0.78        weak very strong
+claude-haiku-5.5       Neuroticism 0.87 0.83      strong very strong
+claude-haiku-5.5          Openness 0.75 0.67        weak very strong
+  gemma-4-31b-it      Extraversion 0.95 0.80 very strong very strong
+  gemma-4-31b-it     Agreeableness 0.90 0.69      strong very strong
+  gemma-4-31b-it Conscientiousness 0.96 0.87 very strong very strong
+  gemma-4-31b-it       Neuroticism 0.98 0.96 very strong very strong
+  gemma-4-31b-it          Openness 0.90 0.81      strong very strong
+</pre>
+<p>Do not read these labels as verdicts on the IPIP scales. There are three reasons.</p>
+<p><strong>The benchmarks describe human judges.</strong> They are percentiles of what naive human raters gave to published scales. Colquitt et al. (2019) state that the criteria should not be applied when the judges are doctoral students or faculty, because a different kind of judge uses the scale differently. An LLM is a different kind of judge too. Son and Lee (2026) found that LLM content validity estimates were generally higher than those of naive human raters, with larger gaps for scales of weak validity. An LLM&#39;s &#34;strong&#34; is therefore not a human &#34;strong&#34;.</p>
+<p><strong>The label depends on the model.</strong> The same Agreeableness items are &#34;weak&#34; for two models and &#34;strong&#34; for the third. The next table shows why: the models use the response scale differently.</p>
+<pre><code language="language-python" class="language-python">rows = []
+for label in MODELS:
+    x = R[label]
+    is_target = np.broadcast_to(~other_mask, x.shape)
+    for name, vals in [(&#34;intended&#34;, x[is_target]), (&#34;other four&#34;, x[~is_target])]:
+        rows.append({&#34;model&#34;: label, &#34;definition&#34;: name, &#34;mean&#34;: round(vals.mean(), 2),
+                     **{str(p): round(100 * (vals == p).mean(), 1) for p in range(1, ANCHORS + 1)}})
+print(pd.DataFrame(rows).to_string(index=False))
+</code></pre>
+<pre>           model definition  mean    1    2   3   4    5    6    7
+      gpt-6-luna   intended  5.94  0.0  0.0 2.6 2.6 16.6 54.4 23.8
+      gpt-6-luna other four  1.27 77.6 19.5 1.6 0.6  0.5  0.1  0.0
+claude-haiku-5.5   intended  5.74  0.0  0.0 0.6 5.6 20.4 65.6  7.8
+claude-haiku-5.5 other four  1.23 80.4 18.0 0.8 0.5  0.2  0.1  0.0
+     gemma-4-31b   intended  6.58  0.0  0.0 0.0 0.0  4.8 32.6 62.6
+     gemma-4-31b other four  1.62 58.6 28.0 8.6 2.9  0.8  1.0  0.0
+</pre>
+<p>The numbers are the percentage of ratings at each scale point. On the intended definition, Gemma answers 7 in 63% of its ratings and Claude in 8%. Claude prefers 6. That habit alone moves <em>htc</em> by more than a full benchmark band. In this example the two commercial models are in fact not lenient on <em>htc</em>: several of their values fall below the human median of .88 that Colquitt et al. report. Without human ratings of the same items you cannot say whether a model is lenient or strict here, and that is the point. The size of an LLM&#39;s <em>htc</em> reflects the model&#39;s response style as much as the items.</p>
+<p><strong>The </strong></p>
+<p><strong><em>htd</em></strong></p>
+<p><strong> values are outside the human range.</strong> Across the 112 scales, human <em>htd</em> ranged from -.04 to .64. Every value above is higher than .64. The models give a rating of 1 or 2 to between 87% and 98% of the non-intended definitions, and the five Big Five traits are broad and far apart. Colquitt et al. chose orbiting constructs that were close to the focal construct. Distinctiveness against distant constructs is easy to earn and says little.</p>
+<aside class="special"><p> Use the indices to compare items within one model, as in the embedding codelab. If you need absolute statements, collect human ratings for a subset of your items and compare the two sources on that subset.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="See how negatively keyed items were treated" duration="5">
+        <p>In human data, Colquitt et al. (2019) found that scales with reverse-worded items had lower values on all their statistics, with the caveat that only five scales had such items. The keying table above shows no such penalty for the three models under the main prompt: <em>htc</em> for negatively keyed items is equal to or higher than for positively keyed items.</p>
+<p>Is that because of the paragraph about reverse-worded items? Compare one run with it (&#34;guided&#34;) and one run without it (&#34;unguided&#34;), holding the model and the order of definitions constant.</p>
+<pre><code language="language-python" class="language-python">rows, per_item = [], items[[&#34;item&#34;, &#34;keying&#34;]].copy()
+for label in MODELS:
+    for prompt in (&#34;guided&#34;, &#34;unguided&#34;):
+        one = ratings_array(label, prompt, main_temp(label), [1])[0]
+        r1 = content_validity_indices(one)
+        r1[&#34;intended_rating&#34;] = one[np.arange(len(items)), target]
+        per_item[f&#34;{label}|{prompt[0]}&#34;] = r1[&#34;intended_rating&#34;].astype(int)
+        for keying, g in r1.groupby(&#34;keying&#34;):
+            rows.append({&#34;model&#34;: label, &#34;prompt&#34;: prompt, &#34;keying&#34;: keying, &#34;n&#34;: len(g),
+                         &#34;mean_intended_rating&#34;: g[&#34;intended_rating&#34;].mean(), &#34;htc&#34;: g[&#34;htc&#34;].mean(),
+                         &#34;htd&#34;: g[&#34;htd&#34;].mean(), &#34;accuracy&#34;: g[&#34;correct&#34;].mean()})
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+</code></pre>
+<pre>           model   prompt  keying  n  mean_intended_rating  htc  htd  accuracy
+      gpt-6-luna   guided      -1 18                  6.00 0.86 0.78      1.00
+      gpt-6-luna   guided       1 32                  5.94 0.85 0.78      0.97
+      gpt-6-luna unguided      -1 18                  5.78 0.83 0.75      1.00
+      gpt-6-luna unguided       1 32                  6.03 0.86 0.79      0.97
+claude-haiku-5.5   guided      -1 18                  6.00 0.86 0.81      1.00
+claude-haiku-5.5   guided       1 32                  5.50 0.79 0.71      0.97
+claude-haiku-5.5 unguided      -1 18                  5.89 0.84 0.78      1.00
+claude-haiku-5.5 unguided       1 32                  5.53 0.79 0.72      1.00
+     gemma-4-31b   guided      -1 18                  6.61 0.94 0.84      0.94
+     gemma-4-31b   guided       1 32                  6.53 0.93 0.81      0.97
+     gemma-4-31b unguided      -1 18                  5.78 0.83 0.69      0.83
+     gemma-4-31b unguided       1 32                  6.50 0.93 0.81      0.97
+</pre>
+<p>For the two commercial models the paragraph hardly matters. Without it, their mean rating of negatively keyed items drops by 0.1 to 0.2 scale points, and they still rate these items around 6. They treat &#34;measures the concept&#34; as including the low end without being told. Gemma is different: its mean for negatively keyed items falls from 6.61 to 5.78. The item-level ratings show where.</p>
+<pre><code language="language-python" class="language-python">changed = per_item[(per_item[&#34;keying&#34;] == -1) &amp; ((per_item[&#34;gemma-4-31b|g&#34;] - per_item[&#34;gemma-4-31b|u&#34;]).abs() &gt;= 2)]
+print(changed.drop(columns=&#34;keying&#34;).to_string(index=False))
+</code></pre>
+<pre>                   item  gpt-6-luna|g  gpt-6-luna|u  claude-haiku-5.5|g  claude-haiku-5.5|u  gemma-4-31b|g  gemma-4-31b|u
+         Insult people.             6             6                   6                   6              7              1
+Keep in the background.             6             6                   6                   6              7              2
+</pre>
+<p>The columns give the rating on the intended definition (<code>g</code> = guided, <code>u</code> = unguided). Without guidance, Gemma rated &#34;Insult people&#34; 1 for Agreeableness and &#34;Keep in the background&#34; 2 for Extraversion. Both ratings are defensible under a literal reading: insulting people is the opposite of the definition. The other 16 negatively keyed items changed by at most one point. So the same model applied two different readings within one run.</p>
+<aside class="warning"><p> This comparison rests on one run per prompt, so treat the size of the effect as an illustration. The lesson holds in any case: decide how reversed items should be judged, say so in the prompt, and report the prompt. Note also that a high rating for a negatively keyed item does not show that the model knows the item is reversed. The rating task as written does not ask about direction.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Find the items that need a second look" duration="4">
+        <p>As in the embedding codelab, the practical use of the indices is to tell you where to spend expert attention. List the items with the smallest margin for each model.</p>
+<pre><code language="language-python" class="language-python">for label in MODELS:
+    print(f&#34;--- {MODELS[label][&#39;id&#39;]}&#34;)
+    print(res[label].nsmallest(4, &#34;margin&#34;)[[&#34;item&#34;, &#34;construct&#34;, &#34;assigned&#34;, &#34;correspondence&#34;, &#34;margin&#34;]].round(2).to_string(index=False))
+</code></pre>
+<pre>--- openai/gpt-6-luna
+                               item     construct      assigned  correspondence  margin
+           Am interested in people. Agreeableness  Extraversion            0.38   -0.32
+Am not really interested in others. Agreeableness Agreeableness            0.80    0.28
+               Use difficult words.      Openness      Openness            0.47    0.33
+          Make people feel at ease. Agreeableness Agreeableness            0.78    0.35
+--- anthropic/claude-haiku-5.5
+                     item     construct      assigned  correspondence  margin
+ Am interested in people. Agreeableness Agreeableness            0.58    0.02
+Make people feel at ease. Agreeableness Agreeableness            0.68    0.20
+     Use difficult words.      Openness      Openness            0.53    0.40
+  Have a rich vocabulary.      Openness      Openness            0.55    0.43
+--- google/gemma-4-31b-it
+                               item         construct                   assigned  correspondence  margin
+           Am interested in people.     Agreeableness               Extraversion            0.67   -0.17
+Am not really interested in others.     Agreeableness Extraversion/Agreeableness            0.83    0.00
+          Make people feel at ease.     Agreeableness              Agreeableness            0.85    0.18
+             Make a mess of things. Conscientiousness          Conscientiousness            0.83    0.32
+</pre>
+<p>The three models agree on the weakest item. &#34;Am interested in people&#34; is assigned to Extraversion by two models and is nearly tied for the third. The embedding model flagged the same item as a near tie. &#34;Make people feel at ease&#34; and &#34;Am not really interested in others&#34; also sit close to Extraversion. These are Agreeableness items about interest in people, and the Extraversion definition mentions enjoying the company of other people.</p>
+<p>&#34;Use difficult words&#34; and &#34;Have a rich vocabulary&#34; are flagged for a different reason. No other definition competes for them, but their correspondence is low (about .5): the models see vocabulary as only loosely covered by an Openness definition about imagination, curiosity, and ideas. That is a statement about the definition written for this tutorial as much as about the items.</p>
+<p>Whether any of these items is a problem is a judgment for a human expert. The models shorten the list the expert has to read.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check consistency across runs and across models" duration="8">
+        <p>A human panel gives you inter-rater statistics. For an LLM you need two different checks: is one model stable across repeated runs, and do different models agree with each other?</p>
+<h2 is-upgraded>Across runs of one model</h2>
+<p>For each model, take the 50 x 10 table of intended ratings (items by runs) and compute:</p>
+<ul>
+<li>the standard deviation (SD) across the 10 runs, averaged over items;</li>
+<li>the mean correlation between pairs of runs;</li>
+<li>the intraclass correlation ICC(2,1), the consistency of a single run, and ICC(2,k), the consistency of the mean of all 10 runs. Both treat runs as raters in a two-way random-effects model with absolute agreement.</li>
+</ul>
+<pre><code language="language-python" class="language-python">def icc2(x):
+    n, k = x.shape
+    grand = x.mean()
+    msr = k * ((x.mean(1) - grand) ** 2).sum() / (n - 1)
+    msc = n * ((x.mean(0) - grand) ** 2).sum() / (k - 1)
+    mse = ((x - x.mean(1, keepdims=True) - x.mean(0, keepdims=True) + grand) ** 2).sum() / ((n - 1) * (k - 1))
+    return (msr - mse) / (msr + (k - 1) * mse + k * (msc - mse) / n), (msr - mse) / (msr + (msc - mse) / n)
+
+def mean_pairwise_r(x):
+    return np.mean([np.corrcoef(x[:, a], x[:, b])[0, 1] for a, b in itertools.combinations(range(x.shape[1]), 2)])
+
+rows = []
+for label in MODELS:
+    x = R[label]
+    intended = x[:, np.arange(len(items)), target].T                  # 50 items x 10 runs
+    cells = x.reshape(N_RUNS, -1).T                                    # 250 item-definition pairs x 10 runs
+    distinct = np.stack([content_validity_indices(x[a])[&#34;distinctiveness&#34;] for a in range(N_RUNS)], axis=1)
+    rows.append({&#34;model&#34;: label,
+                 &#34;SD_intended&#34;: intended.std(axis=1, ddof=1).mean(),
+                 &#34;r_intended&#34;: mean_pairwise_r(intended),
+                 &#34;ICC1_intended&#34;: icc2(intended)[0], &#34;ICCk_intended&#34;: icc2(intended)[1],
+                 &#34;ICC1_distinct&#34;: icc2(distinct)[0], &#34;ICCk_distinct&#34;: icc2(distinct)[1],
+                 &#34;ICC1_all_250_cells&#34;: icc2(cells)[0]})
+print(pd.DataFrame(rows).set_index(&#34;model&#34;).T.round(2))
+</code></pre>
+<pre>model               gpt-6-luna  claude-haiku-5.5  gemma-4-31b
+SD_intended               0.34              0.27         0.19
+r_intended                0.78              0.73         0.76
+ICC1_intended             0.77              0.72         0.76
+ICCk_intended             0.97              0.96         0.97
+ICC1_distinct             0.82              0.77         0.85
+ICCk_distinct             0.98              0.97         0.98
+ICC1_all_250_cells        0.97              0.98         0.97
+</pre>
+<p>A single run is moderately consistent. The intended rating of an item moves by about 0.2 to 0.3 scale points from run to run, and single-run ICCs for the intended rating are between .72 and .77. The mean of 10 runs is very stable (.96 to .97).</p>
+<p>Look at the last row. If you compute the ICC over all 250 item-definition pairs, a single run reaches .97 or .98. That number is high because it mostly reflects the easy contrast between intended definitions (rated near 6) and the others (rated near 1). It says little about whether the model orders items consistently within a scale, which is what you need for item screening. Report the consistency of the quantity you will use.</p>
+<p>Son and Lee (2026) did not estimate reliability for their content validity task, so there is no published figure to compare these values with.</p>
+<h2 is-upgraded>Across models</h2>
+<pre><code language="language-python" class="language-python">rows = []
+for a, b in itertools.combinations(MODELS, 2):
+    ma, mb = R[a].mean(axis=0), R[b].mean(axis=0)
+    rows.append({&#34;pair&#34;: f&#34;{a} vs {b}&#34;,
+                 &#34;r_intended&#34;: np.corrcoef(res[a][&#34;correspondence&#34;], res[b][&#34;correspondence&#34;])[0, 1],
+                 &#34;r_distinctiveness&#34;: np.corrcoef(res[a][&#34;distinctiveness&#34;], res[b][&#34;distinctiveness&#34;])[0, 1],
+                 &#34;r_margin&#34;: np.corrcoef(res[a][&#34;margin&#34;], res[b][&#34;margin&#34;])[0, 1],
+                 &#34;mean_abs_diff_intended&#34;: np.abs(ma[~other_mask] - mb[~other_mask]).mean(),
+                 &#34;same_assigned&#34;: (res[a][&#34;assigned&#34;] == res[b][&#34;assigned&#34;]).mean()})
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+</code></pre>
+<pre>                           pair  r_intended  r_distinctiveness  r_margin  mean_abs_diff_intended  same_assigned
+ gpt-6-luna vs claude-haiku-5.5        0.80               0.85      0.88                    0.41           0.98
+      gpt-6-luna vs gemma-4-31b        0.86               0.86      0.88                    0.64           0.98
+claude-haiku-5.5 vs gemma-4-31b        0.74               0.79      0.84                    0.83           0.96
+</pre>
+<p>Across the 50 items, the models&#39; intended ratings correlate between .74 and .86, and their distinctiveness values between .79 and .86. They order the items similarly. They do not agree on level: the mean intended rating of an item differs by 0.4 to 0.8 scale points between models. The pattern matches what Son and Lee (2026) report for LLMs and humans, namely similar ordering and different absolute level.</p>
+<aside class="warning"><p> None of these numbers is inter-rater reliability in the sense used for human panels, and neither is a correlation between LLM ratings and human ratings. Speer (2026) argues that using the correlation between AI scores and subject-matter-expert ratings as inter-rater reliability assumes that the two are parallel measures, which is unlikely and hard to verify, and that correlation-based estimates are severely biased when the assumption fails. He proposes modelling AI scores and expert ratings as congeneric indicators of one latent construct. If you collect human ratings, report the LLM-human correlation as convergence.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="How many runs, and does temperature matter?" duration="7">
+        <h2 is-upgraded>Number of runs</h2>
+<p>Take every possible subset of <em>k</em> runs out of the 10, recompute the indices, and compare them with the result from all 10 runs.</p>
+<pre><code language="language-python" class="language-python">rows = []
+for label in MODELS:
+    x, full = R[label], res[label]
+    full_intended = x.mean(axis=0)[~other_mask]
+    for k in [1, 2, 3, 5]:
+        dev, r, htc, htd, changed = [], [], [], [], []
+        for s in itertools.combinations(range(N_RUNS), k):
+            m = x[list(s)].mean(axis=0)
+            rs = content_validity_indices(m)
+            dev.append(np.abs(m[~other_mask] - full_intended).mean())
+            r.append(np.corrcoef(rs[&#34;distinctiveness&#34;], full[&#34;distinctiveness&#34;])[0, 1])
+            htc.append(rs[&#34;htc&#34;].mean()); htd.append(rs[&#34;htd&#34;].mean())
+            changed.append((rs[&#34;correct&#34;] != full[&#34;correct&#34;]).sum())
+        rows.append({&#34;model&#34;: label, &#34;k&#34;: k, &#34;mean_abs_dev_intended&#34;: np.mean(dev), &#34;lowest_r_distinct&#34;: np.min(r),
+                     &#34;htc_range&#34;: f&#34;{min(htc):.2f}-{max(htc):.2f}&#34;, &#34;htd_range&#34;: f&#34;{min(htd):.2f}-{max(htd):.2f}&#34;,
+                     &#34;most_items_changed&#34;: max(changed)})
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+</code></pre>
+<pre>           model  k  mean_abs_dev_intended  lowest_r_distinct htc_range htd_range  most_items_changed
+      gpt-6-luna  1                   0.27               0.88 0.84-0.87 0.76-0.81                   0
+      gpt-6-luna  2                   0.18               0.94 0.84-0.86 0.76-0.80                   0
+      gpt-6-luna  3                   0.14               0.97 0.84-0.86 0.77-0.79                   0
+      gpt-6-luna  5                   0.09               0.98 0.84-0.86 0.77-0.79                   0
+claude-haiku-5.5  1                   0.22               0.86 0.80-0.83 0.73-0.77                   1
+claude-haiku-5.5  2                   0.14               0.91 0.81-0.83 0.74-0.77                   2
+claude-haiku-5.5  3                   0.11               0.93 0.81-0.83 0.74-0.77                   2
+claude-haiku-5.5  5                   0.07               0.97 0.81-0.83 0.74-0.76                   1
+     gemma-4-31b  1                   0.15               0.90 0.93-0.95 0.82-0.84                   0
+     gemma-4-31b  2                   0.10               0.95 0.93-0.94 0.82-0.83                   0
+     gemma-4-31b  3                   0.08               0.97 0.94-0.94 0.82-0.83                   0
+     gemma-4-31b  5                   0.05               0.99 0.94-0.94 0.82-0.83                   0
+</pre>
+<p><code>mean_abs_dev_intended</code> is the average distance, in scale points, between an item&#39;s mean intended rating from <em>k</em> runs and from all 10 runs. <code>most_items_changed</code> is the largest number of items whose correct/not correct status differed from the 10-run result.</p>
+<p>Scale-level <em>htc</em> and <em>htd</em> are stable from the first run: a single run is within about .03 of the 10-run value. Item-level values need more. With one run, an item&#39;s intended rating is off by 0.15 to 0.27 points on average and the item-level distinctiveness correlates as low as .86 with the 10-run result. With five runs the deviation is below 0.1 points and the lowest correlation is .97. For Claude, one or two items change their assignment status in some subsets, because &#34;Am interested in people&#34; is nearly tied for that model.</p>
+<p>This agrees with Son and Lee (2026), who found that about 10 LLM ratings were enough for scale-level content validity estimates. Keep in mind that each subset is part of the 10 runs it is compared with, so these figures are somewhat optimistic.</p>
+<h2 is-upgraded>Temperature</h2>
+<p>Only Gemma accepts a temperature setting. Two runs were made at temperature 0 with identical prompts.</p>
+<pre><code language="language-python" class="language-python">x1 = R[&#34;gemma-4-31b&#34;]
+x0 = ratings_array(&#34;gemma-4-31b&#34;, &#34;guided&#34;, &#34;0&#34;, [1, 2])
+same = x0[0] == x0[1]
+print(f&#34;two temperature-0 runs: {100 * same.mean():.1f}% of the 250 ratings identical, largest difference {np.abs(x0[0] - x0[1]).max():.0f} point&#34;)
+
+provider = {(k[3], k[4]): r[&#34;provider&#34;] for k, r in ok.items() if k[0] == &#34;google/gemma-4-31b-it&#34; and k[2] == &#34;0&#34;}
+same_provider = np.array([provider[(1, int(i))] == provider[(2, int(i))] for i in items[&#34;item_id&#34;]])
+print(f&#34;same provider in both runs: {same_provider.sum()} items, {100 * same[same_provider].mean():.1f}% of ratings identical&#34;)
+print(f&#34;different providers: {(~same_provider).sum()} items, {100 * same[~same_provider].mean():.1f}% of ratings identical&#34;)
+
+rows = []
+for name, arr in [(&#34;temperature 0, run 1&#34;, x0[0]), (&#34;temperature 0, run 2&#34;, x0[1]),
+                  (&#34;temperature 1, run 1&#34;, x1[0]), (&#34;temperature 1, run 2&#34;, x1[1]), (&#34;temperature 1, run 3&#34;, x1[2]),
+                  (&#34;temperature 1, mean of 10 runs&#34;, x1.mean(axis=0))]:
+    r = content_validity_indices(arr)
+    rows.append({&#34;ratings&#34;: name, &#34;accuracy&#34;: r[&#34;correct&#34;].mean(), &#34;htc&#34;: r[&#34;htc&#34;].mean(), &#34;htd&#34;: r[&#34;htd&#34;].mean(),
+                 &#34;mean_abs_diff_from_T1_mean&#34;: np.abs(arr - x1.mean(axis=0)).mean(),
+                 &#34;r_distinct_with_T1_mean&#34;: np.corrcoef(r[&#34;distinctiveness&#34;], res[&#34;gemma-4-31b&#34;][&#34;distinctiveness&#34;])[0, 1]})
+print(pd.DataFrame(rows).round(3).to_string(index=False))
+</code></pre>
+<pre>two temperature-0 runs: 84.8% of the 250 ratings identical, largest difference 1 point
+same provider in both runs: 7 items, 94.3% of ratings identical
+different providers: 43 items, 83.3% of ratings identical
+                       ratings  accuracy   htc   htd  mean_abs_diff_from_T1_mean  r_distinct_with_T1_mean
+          temperature 0, run 1      0.96 0.943 0.835                       0.242                    0.940
+          temperature 0, run 2      0.96 0.934 0.834                       0.234                    0.929
+          temperature 1, run 1      0.96 0.937 0.822                       0.222                    0.945
+          temperature 1, run 2      0.96 0.940 0.817                       0.238                    0.917
+          temperature 1, run 3      0.96 0.943 0.825                       0.223                    0.934
+temperature 1, mean of 10 runs      0.96 0.940 0.826                       0.000                    1.000
+</pre>
+<p>Temperature made no practical difference. A temperature-0 run gives the same accuracy and nearly the same <em>htc</em> and <em>htd</em> as a temperature-1 run, and it is no closer to the 10-run mean than a single temperature-1 run is. Son and Lee (2026) also found that temperature changed content validity results by no more than 1% of the possible range.</p>
+<p>Temperature 0 did not make the model deterministic. Two runs with identical prompts agreed on 85% of the ratings. For the 7 items that happened to be served by the same provider in both runs the figure is 94%, and for the other 43 it is 83%. With only 7 items this is weak evidence, but it is consistent with hosts running the model differently. Setting temperature to 0 is not a substitute for repeated runs.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Know the limitations" duration="4">
+        <ul>
+<li><strong>The items are in the training data.</strong> The IPIP items are public and widely used, so every model here has certainly seen them together with their trait labels. An accuracy of .96 to 1.00 may partly be recall. Son and Lee (2026) name the same problem for published scales and note that exposure and reasoning cannot be separated. Colquitt et al. (2019) raise a human version of it: a doctoral student may recognize an item from a known scale. Expect weaker results for newly written items and for constructs that are close to each other.</li>
+<li><strong>The benchmark is the scale key, not human ratings.</strong> &#34;Correct&#34; means that the model agrees with the published key. This codelab has no ratings from subject matter experts (SMEs) or naive judges for these items, so it cannot say how close the LLM ratings are to human ratings.</li>
+<li><strong>Response style differs by model.</strong> The models differ in how they use the scale, and the literature reports that LLMs tend to rate more leniently than human judges. Human cut-offs do not transfer.</li>
+<li><strong>Results may not reproduce exactly.</strong> Providers update and retire models. The IDs sent here were <code>openai/gpt-6-luna</code>, <code>anthropic/claude-haiku-5.5</code>, and <code>google/gemma-4-31b-it</code>. On 13 December 2026 OpenRouter listed them as the dated versions <code>openai/gpt-6-luna-20260922</code>, <code>anthropic/claude-haiku-5.5-20261007</code>, and <code>google/gemma-4-31b-it-20260402</code>. The calls were made on 14 December 2026 between 01:26 and 01:31 UTC. Two models did not allow a fixed temperature, and one was served by 12 hosts. Record the model IDs, the date, the prompt, and the settings, and archive the raw responses.</li>
+<li><strong>Cost is low and not zero.</strong> This study cost about 0.21 US dollars for 1,750 calls with small models. The larger models of the same providers were listed at 10 or more times the price per token, and the cost grows with items x runs x models.</li>
+<li><strong>A rating is not an explanation.</strong> The models were asked for numbers only. A high rating does not tell you why the model gave it, and none of these indices says whether the item set covers the whole construct.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Apply it to your own scale" duration="4">
+        <p>To use the method on your own items, replace the two data frames and rerun the steps from &#34;Write the prompt&#34; onward.</p>
+<pre><code language="language-python" class="language-python">items = pd.DataFrame({
+    &#34;item_id&#34;: [1, 2],
+    &#34;item&#34;: [&#34;Your first item.&#34;, &#34;Your second item.&#34;],
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;keying&#34;: [1, 1],
+})
+defs = pd.DataFrame({
+    &#34;construct&#34;: [&#34;Construct A&#34;, &#34;Construct B&#34;],
+    &#34;definition&#34;: [&#34;Definition of construct A.&#34;, &#34;Definition of construct B.&#34;],
+})
+constructs = defs[&#34;construct&#34;].tolist()
+definition = dict(zip(defs[&#34;construct&#34;], defs[&#34;definition&#34;]))
+item_text = items[&#34;item&#34;].tolist()
+</code></pre>
+<p>Keep these points in mind when you report results.</p>
+<ul>
+<li><strong>Report the full prompt, the model IDs, the date, the temperature, and the number of runs.</strong> Share the raw responses.</li>
+<li><strong>Report failures.</strong> Give the number of malformed, refused, and retried calls, even when it is zero.</li>
+<li><strong>Include close competing constructs.</strong> Distinctiveness is only informative when the definition set contains the constructs your scale could be confused with.</li>
+<li><strong>Use several runs and more than one model.</strong> Five to ten runs per model gave stable item-level values here. Treat runs as repeated measurements of one judge, not as a panel.</li>
+<li><strong>Decide how reversed items should be rated</strong> and state it in the prompt.</li>
+<li><strong>Do not apply human cut-offs.</strong> Rank items within a model, and validate against human ratings of a subset before you make absolute claims. Speer et al. (2026), who studied LLM scoring of performance appraisal text, recommend validating off-the-shelf LLM scores locally, for example by correlating them with expert ratings, unless earlier validation evidence comes from similar material, the same model, and the same prompt.</li>
+<li><strong>Treat the output as a screen.</strong> Flagged items go to human experts; unflagged items are not thereby validated. Son and Lee (2026) recommend LLM ratings for first-pass screening, with human experts making the final decisions.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Summary" duration="2">
+        <p>You gave three language models the Hinkin and Tracey rating task for 50 Big Five items, parsed and validated 1,750 responses, and computed the Colquitt et al. indices. The models assigned 96% to 100% of the items to their intended trait and flagged the same Agreeableness items as closest to Extraversion. Scale-level <em>htc</em> ranged from .82 to .94 across models and <em>htd</em> from .75 to .83. The differences in <em>htc</em> reflect how each model uses the response scale, which is why human benchmarks cannot be applied to them. Item-level values were stable with five or more runs, temperature had no practical effect, and temperature 0 did not make the output deterministic.</p>
+<h2 is-upgraded>References</h2>
+<ul>
+<li>Anderson, J. C., &amp; Gerbing, D. W. (1991). Predicting the performance of measures in a confirmatory factor analysis with a pretest assessment of their substantive validities. <em>Journal of Applied Psychology, 76</em>(5), 732–740. https://doi.org/10.1037/0021-9010.76.5.732</li>
+<li>Colquitt, J. A., Sabey, T. B., Rodell, J. B., &amp; Hill, E. T. (2019). Content validation guidelines: Evaluation criteria for definitional correspondence and definitional distinctiveness. <em>Journal of Applied Psychology, 104</em>(10), 1243–1265. https://doi.org/10.1037/apl0000406</li>
+<li>Goldberg, L. R. (1992). The development of markers for the Big-Five factor structure. <em>Psychological Assessment, 4</em>(1), 26–42.</li>
+<li>Hinkin, T. R., &amp; Tracey, J. B. (1999). An analysis of variance approach to content validation. <em>Organizational Research Methods, 2</em>(2), 175–186. https://doi.org/10.1177/109442819922004</li>
+<li>Son, M., &amp; Lee, P. (2026). Can generative large language models serve as raters for test development? A systematic evaluation across tasks, models, and inference configurations. <em>Organizational Research Methods</em>. Advance online publication. https://doi.org/10.1177/10944281261475596</li>
+<li>Speer, A. B. (2026). Inter-rater reliability of AI scores: A call to move from correlational to factor analytical estimation. <em>Personnel Psychology, 79</em>(4), 483–504. https://doi.org/10.1111/peps.70036</li>
+<li>Speer, A. B., Perrotta, J., &amp; Kordsmeyer, T. L. (2026). Taking it easy: Off-the-shelf versus fine-tuned supervised modeling of performance appraisal text. <em>Organizational Research Methods, 29</em>(1), 73–91. https://doi.org/10.1177/10944281241271249</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

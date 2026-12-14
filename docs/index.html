@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computational Approaches to Content Validity Assessment: Tutorials</title>
+<style>
+  :root { --ink:#202124; --muted:#5f6368; --line:#dadce0; --accent:#1a73e8; --bg:#f8f9fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:40px 24px 32px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  h1 { font-size:28px; font-weight:500; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); max-width:720px; }
+  main { padding:28px 24px 48px; }
+  h2 { font-size:18px; font-weight:500; margin:28px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  a.card { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px; text-decoration:none; color:inherit; }
+  a.card:hover, a.card:focus { border-color:var(--accent); box-shadow:0 1px 6px rgba(26,115,232,.25); outline:none; }
+  .num { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:500; }
+  .card h3 { font-size:17px; font-weight:500; margin:6px 0 8px; }
+  .card p { margin:0 0 14px; color:var(--muted); font-size:14px; flex:1; }
+  .meta { font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:10px; }
+  table { border-collapse:collapse; width:100%; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); }
+  th { font-weight:500; color:var(--muted); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr:last-child td { border-bottom:none; }
+  .scroll { overflow-x:auto; }
+  .note { color:var(--muted); font-size:14px; max-width:760px; }
+  code { font-family:"Roboto Mono",Consolas,monospace; font-size:13px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Computational Approaches to Content Validity Assessment</h1>
+  <p>Five hands-on tutorials that accompany the review paper. Each one applies a different method to the same task: checking whether the 50 IPIP Big-Five Factor Markers reflect the trait they were written to measure.</p>
+</div></header>
+<main><div class="wrap">
+  <h2>Tutorials</h2>
+  <div class="cards">
+    <a class="card" href="cv-01-zero-shot-classification/index.html">
+      <span class="num">Tutorial 1</span><h3>Zero-shot classification</h3>
+      <p>Assign items to constructs with a pretrained classifier and no training data. See how much the labels and the template matter.</p>
+      <span class="meta">About 60 min · No API key</span></a>
+    <a class="card" href="cv-02-fine-tuned-bert/index.html">
+      <span class="num">Tutorial 2</span><h3>Fine-tuned BERT classifier</h3>
+      <p>Sort items with a classifier trained on labelled personality items, and learn why public "personality" models do not do this job.</p>
+      <span class="meta">About 55 min · No API key</span></a>
+    <a class="card" href="cv-03-fine-tuned-embedding/index.html">
+      <span class="num">Tutorial 3</span><h3>Fine-tuned embedding model</h3>
+      <p>Compare items with construct definitions by cosine similarity, using an embedding model fine-tuned on personality items.</p>
+      <span class="meta">About 40 min · No API key</span></a>
+    <a class="card" href="cv-04-natural-language-inference/index.html">
+      <span class="num">Tutorial 4</span><h3>Natural language inference</h3>
+      <p>Treat the item as a premise and the definition as a hypothesis. Entailment and contradiction scores also reveal keying direction.</p>
+      <span class="meta">About 60 min · No API key</span></a>
+    <a class="card" href="cv-05-llm-as-a-judge/index.html">
+      <span class="num">Tutorial 5</span><h3>LLM-as-a-judge</h3>
+      <p>Give a large language model the rating task that human judges receive, and check its consistency across runs and models.</p>
+      <span class="meta">About 80 min · OpenRouter API key</span></a>
+  </div>
+
+  <h2>What the tutorials found</h2>
+  <div class="scroll"><table>
+    <tr><th>Method</th><th>Model</th><th class="n">Accuracy</th><th class="n">Positively keyed</th><th class="n">Negatively keyed</th></tr>
+    <tr><td>Zero-shot classification</td><td><code>deberta-v3-base-zeroshot-v2.0</code></td><td class="n">.70</td><td class="n">.97</td><td class="n">.22</td></tr>
+    <tr><td>Fine-tuned BERT classifier</td><td><code>ipip-big-five-item-classifier</code></td><td class="n">.92</td><td class="n">.94</td><td class="n">.89</td></tr>
+    <tr><td>Embedding, general purpose</td><td><code>all-mpnet-base-v2</code></td><td class="n">.86</td><td class="n">.91</td><td class="n">.78</td></tr>
+    <tr><td>Embedding, fine-tuned</td><td><code>dwulff/mpnet-personality</code></td><td class="n">.98</td><td class="n">1.00</td><td class="n">.94</td></tr>
+    <tr><td>Natural language inference</td><td><code>DeBERTa-v3-large-mnli-fever-anli-ling-wanli</code></td><td class="n">.72</td><td class="n">.59</td><td class="n">.94</td></tr>
+    <tr><td>LLM-as-a-judge</td><td>Three models, 10 runs each</td><td class="n">.96–1.00</td><td class="n">.97–1.00</td><td class="n">.94–1.00</td></tr>
+  </table></div>
+  <p class="note">Accuracy is the share of the 50 items assigned to the trait in the scale key; chance is .20. The key is not a set of expert ratings, so these figures show whether a method recovers the intended trait, not whether it reproduces expert judgment. Every method is a screen that tells experts where to look.</p>
+
+  <h2>Data and model</h2>
+  <p class="note">The items, the construct definitions, the training items, and the classifier used in Tutorial 2 are at <a href="https://huggingface.co/Pl2f/ipip-big-five-item-classifier">huggingface.co/Pl2f/ipip-big-five-item-classifier</a>. The items come from the International Personality Item Pool, which is in the public domain.</p>
+</div></main>
+</body>
+</html>

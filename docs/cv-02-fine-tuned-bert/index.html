@@ -1,0 +1,465 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Content Validity with a Fine-Tuned BERT Classifier</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="cv-02-fine-tuned-bert"
+                  title="Content Validity with a Fine-Tuned BERT Classifier"
+                  environment="web"
+                  feedback-link="https://github.com/">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p>Content validity asks whether each item reflects the construct it is meant to measure, and only that construct. In an item-sort task, judges read each item and assign it to one construct from a list (Anderson &amp; Gerbing, 1991). A fine-tuned classifier does the same job: it reads an item and returns a probability for each construct.</p>
+<p>&#34;Fine-tuned&#34; means that a pretrained encoder such as BERT or RoBERTa has been trained further on labelled examples, here items labelled with the construct they were written to measure (Fyffe, Lee, &amp; Kaplan, 2024). The model learns the taxonomy from the labels, so it needs no construct definitions at prediction time.</p>
+<p>You will use two kinds of model:</p>
+<ul>
+<li>Two public classifiers described as &#34;personality&#34; models, which were trained to predict a writer&#39;s Big Five scores from text.</li>
+<li><code>Pl2f/ipip-big-five-item-classifier</code>, a <code>roberta-base</code> model that we fine-tuned for this codelab on 518 public-domain personality items labelled with their Big Five domain.</li>
+</ul>
+<h2 is-upgraded>What you will learn</h2>
+<ul>
+<li>Why a model fine-tuned &#34;on personality&#34; is not automatically an item classifier.</li>
+<li>How to turn class probabilities into three item-level indices: correspondence, distinctiveness, and margin.</li>
+<li>How a classifier inherits the taxonomy of its training labels, and what that means for the items it flags.</li>
+<li>Why classifier probabilities are overconfident, and why a classifier cannot say &#34;none of these&#34;.</li>
+<li>How the classifier was trained, so that you can train one for your own constructs.</li>
+</ul>
+<h2 is-upgraded>What you need</h2>
+<ul>
+<li>A Google account to run the notebook in Colab, or Python 3.10+ on your own computer.</li>
+<li>No API key. Prediction runs on a laptop CPU in about a minute. The optional training step takes about ten minutes on a CPU and under a minute on a Colab GPU.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Set up" duration="2">
+        <p>Install the packages the codelab uses.</p>
+<pre><code language="language-bash" class="language-bash">pip install -U transformers torch pandas scikit-learn
+</code></pre>
+<p>Then import them.</p>
+<pre><code language="language-python" class="language-python">import numpy as np
+import pandas as pd
+import torch
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Load the items and the definitions" duration="3">
+        <p>The example uses the 50-item IPIP Big-Five Factor Markers (Goldberg, 1992), which are in the public domain. Each of the five traits has ten items, and each item has a known intended construct and keying direction (<code>1</code> = positively keyed, <code>-1</code> = negatively keyed).</p>
+<pre><code language="language-python" class="language-python">BASE = &#34;https://huggingface.co/Pl2f/ipip-big-five-item-classifier/resolve/main/data/&#34;
+items = pd.read_csv(BASE + &#34;ipip50_big_five.csv&#34;)
+defs = pd.read_csv(BASE + &#34;big_five_definitions.csv&#34;)
+
+constructs = defs[&#34;construct&#34;].tolist()
+items.head()
+</code></pre>
+<pre>   item_id                             item          construct  keying
+0        1        Am the life of the party.       Extraversion       1
+1        2  Feel little concern for others.      Agreeableness      -1
+2        3              Am always prepared.  Conscientiousness       1
+3        4         Get stressed out easily.        Neuroticism       1
+4        5          Have a rich vocabulary.           Openness       1
+</pre>
+<p>The emotional-stability items of the original markers are labelled Neuroticism here, with the keying reversed, so that &#34;Get stressed out easily&#34; is a positively keyed Neuroticism item.</p>
+<p>A classifier does not read construct definitions. This codelab uses the definitions file only for the list of construct names, so that the columns are in the same order as in the other codelabs.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write a classification function" duration="4">
+        <p>The function below loads a classifier, runs it on a list of texts, and returns a table with one row per text and one column per construct. The softmax turns the model&#39;s raw scores into probabilities that sum to 1 across the five constructs.</p>
+<pre><code language="language-python" class="language-python">def classify(model_name, texts, labels=None):
+    tok = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForSequenceClassification.from_pretrained(model_name).eval()
+    if labels is None:
+        labels = [model.config.id2label[i] for i in range(model.config.num_labels)]
+    with torch.no_grad():
+        enc = tok(list(texts), padding=True, truncation=True, max_length=64, return_tensors=&#34;pt&#34;)
+        logits = model(**enc).logits
+    return pd.DataFrame(torch.softmax(logits, dim=-1).numpy(), columns=labels)[constructs]
+</code></pre>
+<p>The <code>labels</code> argument is for models whose configuration does not name their outputs. For those you must take the order from the model card.</p>
+<p>The same function computes the indices used in all five codelabs.</p>
+<pre><code language="language-python" class="language-python">def content_validity_indices(score):
+    out = items[[&#34;item_id&#34;, &#34;item&#34;, &#34;construct&#34;, &#34;keying&#34;]].copy()
+    target = np.array([score.loc[i, c] for i, c in enumerate(items[&#34;construct&#34;])])
+    others = np.array([score.loc[i, [k for k in constructs if k != c]].values
+                       for i, c in enumerate(items[&#34;construct&#34;])])
+    out[&#34;assigned&#34;] = score.idxmax(axis=1)
+    out[&#34;correct&#34;] = out[&#34;assigned&#34;] == out[&#34;construct&#34;]
+    out[&#34;correspondence&#34;] = target
+    out[&#34;distinctiveness&#34;] = target - others.mean(axis=1)
+    out[&#34;margin&#34;] = target - others.max(axis=1)
+    return out
+</code></pre>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Index</p>
+</td><td colspan="1" rowspan="1"><p>Computation</p>
+</td><td colspan="1" rowspan="1"><p>Human-judge analogue</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Correspondence</p>
+</td><td colspan="1" rowspan="1"><p>Probability of the intended construct</p>
+</td><td colspan="1" rowspan="1"><p>Definitional correspondence (Hinkin &amp; Tracey, 1999; <em>htc</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Distinctiveness</p>
+</td><td colspan="1" rowspan="1"><p>Intended probability minus the mean of the other four</p>
+</td><td colspan="1" rowspan="1"><p>Definitional distinctiveness (<em>htd</em> in Colquitt et al., 2019)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Margin</p>
+</td><td colspan="1" rowspan="1"><p>Intended probability minus the largest other probability</p>
+</td><td colspan="1" rowspan="1"><p>The item-sort question: would a judge assign the item elsewhere? (Anderson &amp; Gerbing, 1991)</p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Try public &#34;personality&#34; classifiers" duration="6">
+        <p>A search of the Hugging Face Hub for Big Five models returns many BERT-type classifiers with &#34;personality&#34; in the name. It is tempting to use one as it is. Try two of them.</p>
+<pre><code language="language-python" class="language-python">item_text = (&#34;I &#34; + items[&#34;item&#34;].str[0].str.lower() + items[&#34;item&#34;].str[1:]).tolist()
+
+OCEAN = [&#34;Openness&#34;, &#34;Conscientiousness&#34;, &#34;Extraversion&#34;, &#34;Agreeableness&#34;, &#34;Neuroticism&#34;]
+public = {
+    &#34;Minej/bert-base-personality&#34;:
+        [&#34;Extraversion&#34;, &#34;Neuroticism&#34;, &#34;Agreeableness&#34;, &#34;Conscientiousness&#34;, &#34;Openness&#34;],
+    &#34;ppp57420/ocean-personality-distilbert&#34;: OCEAN,
+}
+
+for name, labels in public.items():
+    r = content_validity_indices(classify(name, item_text, labels))
+    print(f&#34;{name}: accuracy = {r[&#39;correct&#39;].mean():.2f}&#34;)
+    print(&#34;   assigned:&#34;, r[&#34;assigned&#34;].value_counts().to_dict())
+</code></pre>
+<pre>Minej/bert-base-personality: accuracy = 0.20
+   assigned: {&#39;Neuroticism&#39;: 50}
+ppp57420/ocean-personality-distilbert: accuracy = 0.30
+   assigned: {&#39;Openness&#39;: 23, &#39;Neuroticism&#39;: 13, &#39;Agreeableness&#39;: 7, &#39;Extraversion&#39;: 4, &#39;Conscientiousness&#39;: 3}
+</pre>
+<p>With five constructs, chance is .20. The first model puts all 50 items in one category. The second spreads them out and is right for 15 of 50.</p>
+<p>We tested nine public models this way, with and without the added &#34;I&#34;. None did meaningfully better than chance.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Model</p>
+</td><td colspan="1" rowspan="1"><p>Accuracy on the 50 items</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>Minej/bert-base-personality</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>vladinc/bigfive-regression-model</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>ppp57420/ocean-personality-distilbert</code></p>
+</td><td colspan="1" rowspan="1"><p>.30–.32</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>KevSun/Personality_LM</code></p>
+</td><td colspan="1" rowspan="1"><p>.18–.28</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>Nasserelsaman/roberta-finetuned-personality</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>eo-belyakin/deberta-v3-large-ocean-clf</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>rong4ivy/personality_LM</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>MohsenFazaeli/Bert-Personality</code></p>
+</td><td colspan="1" rowspan="1"><p>.20</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>Babak-Behkamkia/bert_personality2467</code></p>
+</td><td colspan="1" rowspan="1"><p>.18–.22</p>
+</td></tr>
+</table>
+<p>These models are not broken. They were trained for a different task: reading an essay or a set of social media posts and estimating how extraverted, agreeable, and so on the <em>writer</em> is. Their five outputs are five trait scores for one person, and the largest score says which trait the writer is highest on. Asking which trait an <em>item describes</em> is a different question, and the models were never trained to answer it.</p>
+<aside class="warning"><p> Before you use a fine-tuned model, read what its training examples and labels were. &#34;Fine-tuned on personality data&#34; can mean author profiling, item classification, or item-pair similarity, and only the second is an item-sort task.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Classify the items with an item classifier" duration="5">
+        <p><code>Pl2f/ipip-big-five-item-classifier</code> was trained on the right task: each training example is one questionnaire item, and its label is the Big Five domain the item was written to measure. The training step later in this codelab shows how it was built.</p>
+<p>The classifier was trained on IPIP stems without a grammatical subject, so give it the items as they are.</p>
+<pre><code language="language-python" class="language-python">MODEL = &#34;Pl2f/ipip-big-five-item-classifier&#34;
+prob = classify(MODEL, items[&#34;item&#34;])
+prob.round(2).head()
+</code></pre>
+<pre>   Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness
+0          0.99           0.00                0.0         0.01      0.00
+1          0.00           0.99                0.0         0.00      0.00
+2          0.00           0.00                1.0         0.00      0.00
+3          0.00           0.00                0.0         0.99      0.00
+4          0.00           0.00                0.0         0.00      0.99
+</pre>
+<p>Each row is an item and each column a construct. This table is the computational counterpart of an item-sort table, in which each cell holds the share of judges who assigned the item to that construct.</p>
+<pre><code language="language-python" class="language-python">res = content_validity_indices(prob)
+print(f&#34;accuracy = {res[&#39;correct&#39;].mean():.2f} (chance = .20)&#34;)
+res.groupby(&#34;construct&#34;)[[&#34;correct&#34;, &#34;correspondence&#34;, &#34;distinctiveness&#34;, &#34;margin&#34;]].mean().round(2)
+</code></pre>
+<pre>accuracy = 0.92 (chance = .20)
+                   correct  correspondence  distinctiveness  margin
+construct
+Agreeableness          0.9            0.86             0.83    0.73
+Conscientiousness      1.0            0.99             0.99    0.99
+Extraversion           0.8            0.74             0.68    0.50
+Neuroticism            1.0            0.99             0.99    0.99
+Openness               0.9            0.89             0.86    0.79
+</pre>
+<p>The classifier assigns 46 of the 50 items to their intended trait. None of the 50 items was in its training data.</p>
+<aside class="warning"><p> The benchmark here is the scale key, that is, the trait each item was written for. Agreement with the key shows that the classifier recovers the intended trait. It does not show that the classifier reproduces the ratings of subject matter experts, which this codelab does not have.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Find the items that need a second look" duration="6">
+        <p>Sort by margin and read the items at the bottom.</p>
+<pre><code language="language-python" class="language-python">res.nsmallest(5, &#34;margin&#34;)[[&#34;item&#34;, &#34;construct&#34;, &#34;assigned&#34;, &#34;margin&#34;]].round(2)
+</code></pre>
+<pre>                                      item      construct           assigned  margin
+ Don&#39;t mind being the center of attention.   Extraversion      Agreeableness   -0.97
+                  Am interested in people.  Agreeableness           Openness   -0.96
+   Don&#39;t like to draw attention to myself.   Extraversion      Agreeableness   -0.89
+           Do not have a good imagination.       Openness  Conscientiousness   -0.88
+                 Make people feel at ease.  Agreeableness      Agreeableness    0.36
+</pre>
+<p>Four items are placed elsewhere. Two of them are about attention, and the classifier calls both Agreeableness. The training data explain why.</p>
+<pre><code language="language-python" class="language-python">pool = pd.read_csv(BASE + &#34;ipip_big_five_training_pool.csv&#34;)
+pool[pool[&#34;item&#34;].str.contains(&#34;attention&#34;)][[&#34;item&#34;, &#34;construct&#34;, &#34;facet&#34;]]
+</code></pre>
+<pre>                                   item          construct             facet
+ Dislike being the center of attention.      Agreeableness  Modesty/Humility
+                      Demand attention.        Neuroticism   Impulse-Control
+                   Don&#39;t pay attention.  Conscientiousness      Organization
+           Let my attention wander off.  Conscientiousness       Rationality
+             Like to attract attention.       Extraversion     Talkativeness
+     Pay no attention to my appearance.  Conscientiousness       Dutifulness
+</pre>
+<p>In the training data, &#34;Dislike being the center of attention&#34; belongs to a modesty facet and is labelled Agreeableness. The classifier learned that avoiding attention signals modesty. The 50-item markers key the same content to Extraversion. Neither is wrong: the two instruments draw the line between the traits in different places.</p>
+<p>This is the main thing to understand about a fine-tuned classifier. It reproduces the taxonomy of its training labels. When it disagrees with your key, the disagreement can mean that your item is ambiguous, or that your construct is defined differently from the constructs in the training data. A human expert has to tell these apart.</p>
+<p>&#34;Am interested in people&#34; is flagged by most of the methods in this series of codelabs. Other methods place it in or near Extraversion; this classifier places it in Openness, most likely because &#34;interested in&#34; appears in several Openness training items.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="See why the probabilities are not ratings" duration="5">
+        <p>Look at how the 250 probabilities are distributed.</p>
+<pre><code language="language-python" class="language-python">extreme = ((prob.values &lt; .05) | (prob.values &gt; .95)).mean()
+print(f&#34;share below .05 or above .95: {extreme:.2f}&#34;)
+
+top = prob.max(axis=1)
+print(top.groupby(res[&#34;correct&#34;]).mean().round(2))
+</code></pre>
+<pre>share below .05 or above .95: 0.95
+correct
+False    0.96
+True     0.97
+</pre>
+<p>Almost every probability is close to 0 or 1, and the classifier is as confident about the four items it gets wrong (.96) as about the 46 it gets right (.97). A probability of .97 therefore does not mean &#34;97% of judges would agree&#34;.</p>
+<p>This overconfidence is typical of a classifier trained to its limit on a small data set. Two consequences follow.</p>
+<ul>
+<li>The correspondence and distinctiveness values are nearly binary. They carry little more information than the assignment itself, so do not interpret small differences among them.</li>
+<li>A cut-off on the probability (for example, &#34;retain items above .90&#34;) does not separate good items from doubtful ones.</li>
+</ul>
+<aside class="warning"><p> Do not compare these values with the <em>htc</em> and <em>htd</em> benchmarks that Colquitt et al. (2019) give for human ratings. The classifier&#39;s probabilities and human ratings are on different scales.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check what the classifier cannot see" duration="6">
+        <h2 is-upgraded>Keying direction</h2>
+<pre><code language="language-python" class="language-python">res.groupby(&#34;keying&#34;)[[&#34;correct&#34;, &#34;correspondence&#34;]].mean().round(2)
+</code></pre>
+<pre>        correct  correspondence
+keying
+-1         0.89            0.86
+ 1         0.94            0.92
+</pre>
+<p>The classifier handles negatively keyed items nearly as well as positively keyed ones. It was trained on both kinds under the same label, so it learned that &#34;Shirk my duties&#34; is about Conscientiousness. For the same reason, it cannot tell you the direction.</p>
+<pre><code language="language-python" class="language-python">pairs = [&#34;Am the life of the party.&#34;, &#34;Keep in the background.&#34;,
+         &#34;Am always prepared.&#34;, &#34;Shirk my duties.&#34;]
+classify(MODEL, pairs).round(2).assign(item=pairs)
+</code></pre>
+<pre> Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness                       item
+         0.99            0.0               0.00         0.01      0.00  Am the life of the party.
+         0.73            0.0               0.02         0.01      0.23    Keep in the background.
+         0.00            0.0               1.00         0.00      0.00        Am always prepared.
+         0.00            0.0               0.99         0.00      0.00           Shirk my duties.
+</pre>
+<p>Opposite poles of a trait receive the same label. If keying direction matters for your question, use the natural language inference codelab.</p>
+<h2 is-upgraded>Items from outside the taxonomy</h2>
+<p>A classifier must choose among the labels it was trained on. Give it three items that have nothing to do with the Big Five.</p>
+<pre><code language="language-python" class="language-python">outside = [&#34;Am satisfied with my pay.&#34;, &#34;Trust my supervisor.&#34;,
+           &#34;Intend to quit my job within a year.&#34;]
+classify(MODEL, outside).round(2).assign(item=outside)
+</code></pre>
+<pre> Extraversion  Agreeableness  Conscientiousness  Neuroticism  Openness                                  item
+         0.00           0.01               0.14         0.85      0.00             Am satisfied with my pay.
+         0.00           0.05               0.90         0.04      0.00                  Trust my supervisor.
+         0.83           0.01               0.04         0.12      0.01  Intend to quit my job within a year.
+</pre>
+<p>Pay satisfaction is classified as Neuroticism with a probability of .85, and trust in a supervisor as Conscientiousness with .90. The classifier has no way to answer &#34;none of these&#34;. An item that measures something outside your construct set is exactly the kind of item content validation should catch, and a closed-set classifier will not catch it.</p>
+<h2 is-upgraded>Input format</h2>
+<p>The classifier was trained on stems without a subject. Adding &#34;I&#34;, as the other codelabs do, moves it away from its training format.</p>
+<pre><code language="language-python" class="language-python">res_i = content_validity_indices(classify(MODEL, item_text))
+print(f&#34;accuracy with &#39;I&#39; added = {res_i[&#39;correct&#39;].mean():.2f}&#34;)
+</code></pre>
+<pre>accuracy with &#39;I&#39; added = 0.90
+</pre>
+<p>One more item (&#34;Have little to say&#34;) changes category. A fine-tuned model is sensitive to departures from the format of its training data, so give it items in the form it was trained on.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="See how the classifier was trained" duration="10">
+        <p>This step is optional. It shows the training procedure, so that you can train a classifier for your own constructs.</p>
+<p>The training pool holds 518 items from six instruments of the International Personality Item Pool, each labelled with its Big Five domain. Items that the instruments assign to different domains were dropped, and the 50 evaluation items were removed.</p>
+<pre><code language="language-python" class="language-python">pool[&#34;construct&#34;].value_counts()
+</code></pre>
+<pre>construct
+Agreeableness        116
+Conscientiousness    114
+Neuroticism           99
+Extraversion          97
+Openness              92
+</pre>
+<p>The function below fine-tunes <code>roberta-base</code> for ten epochs.</p>
+<pre><code language="language-python" class="language-python">from transformers import get_linear_schedule_with_warmup
+
+LABELS = sorted(constructs)
+L2I = {l: i for i, l in enumerate(LABELS)}
+EPOCHS, BATCH, MAXLEN = 10, 16, 32
+
+def fit(texts, labels, base=&#34;roberta-base&#34;, lr=3e-5, seed=2026):
+    torch.manual_seed(seed); np.random.seed(seed)
+    tok = AutoTokenizer.from_pretrained(base)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        base, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)), label2id=L2I)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    steps = EPOCHS * int(np.ceil(len(texts) / BATCH))
+    sched = get_linear_schedule_with_warmup(opt, int(0.1 * steps), steps)
+    model.train()
+    for epoch in range(EPOCHS):
+        order = np.random.permutation(len(texts))
+        for b in range(0, len(order), BATCH):
+            j = order[b:b + BATCH]
+            enc = tok([texts[k] for k in j], padding=True, truncation=True,
+                      max_length=MAXLEN, return_tensors=&#34;pt&#34;)
+            loss = model(**enc, labels=torch.tensor([labels[k] for k in j])).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step(); sched.step(); opt.zero_grad()
+    return tok, model.eval()
+
+X = pool[&#34;item&#34;].tolist()
+y = pool[&#34;construct&#34;].map(L2I).tolist()
+tok, model = fit(X, y)
+model.save_pretrained(&#34;my-item-classifier&#34;); tok.save_pretrained(&#34;my-item-classifier&#34;)
+</code></pre>
+<p>After training, <code>classify("my-item-classifier", items["item"])</code> gives you your own version of the table above. Results will differ slightly from ours across hardware and library versions.</p>
+<h2 is-upgraded>Estimate accuracy honestly</h2>
+<p>Choose the base model and the settings by cross-validation on the training items, and look at the evaluation items only once, at the end. We compared two base models with five folds.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Base model</p>
+</td><td colspan="1" rowspan="1"><p>Fold accuracies</p>
+</td><td colspan="1" rowspan="1"><p>Mean</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>distilroberta-base</code></p>
+</td><td colspan="1" rowspan="1"><p>.65, .68, .72, .69, .63</p>
+</td><td colspan="1" rowspan="1"><p>.68</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>roberta-base</code></p>
+</td><td colspan="1" rowspan="1"><p>.72, .72, .74, .76, .62</p>
+</td><td colspan="1" rowspan="1"><p>.71</p>
+</td></tr>
+</table>
+<pre><code language="language-python" class="language-python">from sklearn.model_selection import StratifiedKFold
+
+accs = []
+for train, test in StratifiedKFold(5, shuffle=True, random_state=42).split(X, y):
+    tok, model = fit([X[i] for i in train], [y[i] for i in train])
+    with torch.no_grad():
+        enc = tok([X[i] for i in test], padding=True, truncation=True,
+                  max_length=MAXLEN, return_tensors=&#34;pt&#34;)
+        pred = model(**enc).logits.argmax(-1).numpy()
+    accs.append(float((pred == np.array(y)[test]).mean()))
+print(np.round(accs, 2), round(float(np.mean(accs)), 2))
+</code></pre>
+<aside class="warning"><p> This loop trains the model five times. Run it on a GPU, or expect about 30 minutes on a laptop CPU.</p>
+</aside>
+<p>Cross-validated accuracy is .71, and accuracy on the 50 markers is .92. The gap is informative. The markers are prototypical items chosen to be clear examples of each trait. The training pool contains many facet-level items that sit between traits, such as &#34;Adapt easily to new situations&#34;. Expect accuracy on a new scale to be closer to the lower figure.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Apply it to your own scale" duration="5">
+        <p>If your constructs are the Big Five, replace the items and keep the classifier.</p>
+<pre><code language="language-python" class="language-python">items = pd.DataFrame({
+    &#34;item_id&#34;: [1, 2],
+    &#34;item&#34;: [&#34;Your first item.&#34;, &#34;Your second item.&#34;],
+    &#34;construct&#34;: [&#34;Extraversion&#34;, &#34;Openness&#34;],
+    &#34;keying&#34;: [1, 1],
+})
+res = content_validity_indices(classify(MODEL, items[&#34;item&#34;]))
+</code></pre>
+<p>If your constructs are different, you need labelled training items for each of them and the training step above. That requirement is the main cost of this approach. Zero-shot classification, embeddings, natural language inference, and LLM judges work from a definition alone.</p>
+<p>Keep these points in mind when you report results.</p>
+<ul>
+<li><strong>Describe the training data.</strong> Report how many items were used per construct, where they came from, and how the labels were assigned. The classifier&#39;s taxonomy is the taxonomy of those labels.</li>
+<li><strong>Report cross-validated accuracy,</strong> and keep the evaluation items out of every training and tuning decision.</li>
+<li><strong>Do not interpret the probabilities as ratings.</strong> Report assignments and flag disagreements with the key.</li>
+<li><strong>Remember the closed label set.</strong> The classifier cannot detect that an item belongs to a construct it was not trained on.</li>
+<li><strong>Treat the output as a screen.</strong> Flagged items go to human experts; unflagged items are not thereby validated.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Summary" duration="2">
+        <p>You saw that public classifiers trained to infer a writer&#39;s personality perform at chance when they are used to sort items, and that a classifier trained on labelled items assigns 92% of the 50 Big Five markers to their intended trait. You also saw its limits: it reproduces the taxonomy of its training labels, its probabilities are nearly binary and equally confident when wrong, it gives the same label to both poles of a trait, and it assigns outside items to one of its five categories.</p>
+<h2 is-upgraded>References</h2>
+<ul>
+<li>Anderson, J. C., &amp; Gerbing, D. W. (1991). Predicting the performance of measures in a confirmatory factor analysis with a pretest assessment of their substantive validities. <em>Journal of Applied Psychology, 76</em>(5), 732–740.</li>
+<li>Colquitt, J. A., Sabey, T. B., Rodell, J. B., &amp; Hill, E. T. (2019). Content validation guidelines: Evaluation criteria for definitional correspondence and definitional distinctiveness. <em>Journal of Applied Psychology, 104</em>(10), 1243–1265.</li>
+<li>Fyffe, S., Lee, P., &amp; Kaplan, S. (2024). &#34;Transforming&#34; personality scale development: Illustrating the potential of state-of-the-art natural language processing. <em>Organizational Research Methods, 27</em>(2), 265–300.</li>
+<li>Goldberg, L. R. (1992). The development of markers for the Big-Five factor structure. <em>Psychological Assessment, 4</em>(1), 26–42.</li>
+<li>Goldberg, L. R., Johnson, J. A., Eber, H. W., Hogan, R., Ashton, M. C., Cloninger, C. R., &amp; Gough, H. G. (2006). The International Personality Item Pool and the future of public-domain personality measures. <em>Journal of Research in Personality, 40</em>(1), 84–96.</li>
+<li>Hinkin, T. R., &amp; Tracey, J. B. (1999). An analysis of variance approach to content validation. <em>Organizational Research Methods, 2</em>(2), 175–186.</li>
+<li>Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M., Zettlemoyer, L., &amp; Stoyanov, V. (2019). RoBERTa: A robustly optimized BERT pretraining approach. arXiv:1907.11692.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

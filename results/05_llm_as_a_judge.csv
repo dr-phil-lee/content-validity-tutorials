@@ -1,0 +1,151 @@
+item_id,item,construct,keying,assigned,correct,correspondence,distinctiveness,margin,htc,htd,method,model
+1,Am the life of the party.,Extraversion,1,Extraversion,True,1.0,0.9791666666666666,0.9666666666666667,1.0,0.9791666666666669,llm_as_a_judge,openai/gpt-6-luna
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,0.9833333333333334,0.9625,0.9333333333333335,0.9857142857142858,0.9625,llm_as_a_judge,openai/gpt-6-luna
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.8666666666666667,0.8583333333333334,0.8333333333333334,0.8857142857142858,0.8583333333333334,llm_as_a_judge,openai/gpt-6-luna
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,1.0,0.9833333333333334,0.9333333333333332,1.0,0.9833333333333334,llm_as_a_judge,openai/gpt-6-luna
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.6666666666666666,0.625,0.5666666666666667,0.7142857142857143,0.625,llm_as_a_judge,openai/gpt-6-luna
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.85,0.8458333333333332,0.8333333333333334,0.8714285714285713,0.8458333333333332,llm_as_a_judge,openai/gpt-6-luna
+7,Am interested in people.,Agreeableness,1,Extraversion,False,0.3833333333333333,0.14583333333333334,-0.3166666666666667,0.4714285714285714,0.1458333333333333,llm_as_a_judge,openai/gpt-6-luna
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.75,0.7458333333333332,0.7333333333333334,0.7857142857142857,0.7458333333333332,llm_as_a_judge,openai/gpt-6-luna
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.8333333333333334,0.8125,0.7833333333333333,0.8571428571428571,0.8125,llm_as_a_judge,openai/gpt-6-luna
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.7833333333333333,0.7833333333333333,0.7833333333333333,0.8142857142857143,0.7833333333333333,llm_as_a_judge,openai/gpt-6-luna
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.75,0.6124999999999999,0.39999999999999997,0.7857142857142857,0.6124999999999999,llm_as_a_judge,openai/gpt-6-luna
+12,Insult people.,Agreeableness,-1,Agreeableness,True,0.8166666666666668,0.7083333333333334,0.5833333333333334,0.8428571428571429,0.7083333333333334,llm_as_a_judge,openai/gpt-6-luna
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.7916666666666666,0.7166666666666667,0.8571428571428571,0.7916666666666666,llm_as_a_judge,openai/gpt-6-luna
+14,Worry about things.,Neuroticism,1,Neuroticism,True,0.9500000000000001,0.9416666666666668,0.9166666666666666,0.9571428571428572,0.9416666666666665,llm_as_a_judge,openai/gpt-6-luna
+15,Have a vivid imagination.,Openness,1,Openness,True,0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9714285714285714,0.9666666666666667,llm_as_a_judge,openai/gpt-6-luna
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.8333333333333334,0.775,0.6833333333333332,0.8571428571428571,0.775,llm_as_a_judge,openai/gpt-6-luna
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,1.0,0.9958333333333332,0.9833333333333334,1.0,0.9958333333333332,llm_as_a_judge,openai/gpt-6-luna
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.7000000000000001,0.6583333333333333,0.5333333333333333,0.7428571428571429,0.6583333333333333,llm_as_a_judge,openai/gpt-6-luna
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.7666666666666666,0.7666666666666666,0.7666666666666666,0.7999999999999999,0.7666666666666666,llm_as_a_judge,openai/gpt-6-luna
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.9,0.9,0.9,0.9142857142857144,0.9,llm_as_a_judge,openai/gpt-6-luna
+21,Start conversations.,Extraversion,1,Extraversion,True,0.8666666666666667,0.8125,0.7666666666666666,0.8857142857142858,0.8125,llm_as_a_judge,openai/gpt-6-luna
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.8833333333333333,0.8291666666666666,0.7166666666666667,0.9,0.8291666666666666,llm_as_a_judge,openai/gpt-6-luna
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,openai/gpt-6-luna
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,0.8833333333333333,0.8833333333333333,0.8833333333333333,0.9,0.8833333333333333,llm_as_a_judge,openai/gpt-6-luna
+25,Have excellent ideas.,Openness,1,Openness,True,0.8166666666666668,0.775,0.7166666666666668,0.8428571428571429,0.775,llm_as_a_judge,openai/gpt-6-luna
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.8333333333333334,0.8208333333333333,0.8166666666666668,0.8571428571428571,0.8208333333333334,llm_as_a_judge,openai/gpt-6-luna
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.8333333333333334,0.7833333333333333,0.6666666666666666,0.8571428571428571,0.7833333333333333,llm_as_a_judge,openai/gpt-6-luna
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.8166666666666668,0.7875000000000001,0.7333333333333334,0.8428571428571429,0.7875000000000001,llm_as_a_judge,openai/gpt-6-luna
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,1.0,0.9916666666666667,0.9666666666666667,1.0,0.9916666666666667,llm_as_a_judge,openai/gpt-6-luna
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.8833333333333333,0.8833333333333333,0.8833333333333333,0.9,0.8833333333333333,llm_as_a_judge,openai/gpt-6-luna
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.9666666666666667,0.9249999999999999,0.8833333333333333,0.9714285714285714,0.9249999999999999,llm_as_a_judge,openai/gpt-6-luna
+32,Am not really interested in others.,Agreeableness,-1,Agreeableness,True,0.7999999999999999,0.6333333333333333,0.2833333333333334,0.8285714285714285,0.6333333333333333,llm_as_a_judge,openai/gpt-6-luna
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.7833333333333333,0.7125,0.6166666666666667,0.8142857142857143,0.7125,llm_as_a_judge,openai/gpt-6-luna
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.8666666666666667,0.8583333333333334,0.8333333333333334,0.8857142857142858,0.8583333333333334,llm_as_a_judge,openai/gpt-6-luna
+35,Am quick to understand things.,Openness,1,Openness,True,0.5333333333333333,0.49583333333333335,0.4000000000000001,0.6,0.49583333333333335,llm_as_a_judge,openai/gpt-6-luna
+36,Don't like to draw attention to myself.,Extraversion,-1,Extraversion,True,0.7833333333333333,0.7125,0.6333333333333334,0.8142857142857143,0.7125,llm_as_a_judge,openai/gpt-6-luna
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.8333333333333334,0.7458333333333332,0.65,0.8571428571428571,0.7458333333333332,llm_as_a_judge,openai/gpt-6-luna
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,0.9166666666666666,0.8875000000000001,0.8166666666666668,0.9285714285714286,0.8875000000000001,llm_as_a_judge,openai/gpt-6-luna
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,0.9500000000000001,0.9416666666666668,0.9333333333333332,0.9571428571428572,0.9416666666666665,llm_as_a_judge,openai/gpt-6-luna
+40,Use difficult words.,Openness,1,Openness,True,0.4666666666666666,0.4208333333333332,0.3333333333333333,0.5428571428571428,0.4208333333333332,llm_as_a_judge,openai/gpt-6-luna
+41,Don't mind being the center of attention.,Extraversion,1,Extraversion,True,0.7999999999999999,0.75,0.6166666666666666,0.8285714285714285,0.75,llm_as_a_judge,openai/gpt-6-luna
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.65,0.5750000000000001,0.46666666666666673,0.7000000000000001,0.5750000000000001,llm_as_a_judge,openai/gpt-6-luna
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,openai/gpt-6-luna
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,0.9833333333333334,0.9333333333333335,0.8000000000000002,0.9857142857142858,0.9333333333333332,llm_as_a_judge,openai/gpt-6-luna
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.6666666666666666,0.525,0.48333333333333334,0.7142857142857143,0.525,llm_as_a_judge,openai/gpt-6-luna
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.7333333333333334,0.6625000000000001,0.55,0.7714285714285715,0.6625000000000001,llm_as_a_judge,openai/gpt-6-luna
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.7833333333333333,0.6333333333333334,0.35000000000000003,0.8142857142857143,0.6333333333333333,llm_as_a_judge,openai/gpt-6-luna
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.7416666666666667,0.6833333333333332,0.8571428571428571,0.7416666666666666,llm_as_a_judge,openai/gpt-6-luna
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,0.85,0.85,0.85,0.8714285714285713,0.85,llm_as_a_judge,openai/gpt-6-luna
+50,Am full of ideas.,Openness,1,Openness,True,0.8666666666666667,0.8125,0.7333333333333334,0.8857142857142858,0.8125,llm_as_a_judge,openai/gpt-6-luna
+1,Am the life of the party.,Extraversion,1,Extraversion,True,1.0,0.9583333333333334,0.9166666666666666,1.0,0.9583333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,0.9,0.8916666666666667,0.8833333333333334,0.9142857142857144,0.8916666666666666,llm_as_a_judge,anthropic/claude-haiku-5.5
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.8208333333333333,0.8166666666666668,0.8571428571428571,0.8208333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9714285714285714,0.9666666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.5499999999999999,0.5166666666666666,0.4333333333333333,0.6142857142857142,0.5166666666666666,llm_as_a_judge,anthropic/claude-haiku-5.5
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.7999999999999999,0.7999999999999999,0.7999999999999999,0.8285714285714285,0.7999999999999999,llm_as_a_judge,anthropic/claude-haiku-5.5
+7,Am interested in people.,Agreeableness,1,Agreeableness,True,0.5833333333333334,0.39999999999999997,0.016666666666666607,0.6428571428571429,0.39999999999999997,llm_as_a_judge,anthropic/claude-haiku-5.5
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.8333333333333334,0.8208333333333333,0.7833333333333333,0.8571428571428571,0.8208333333333333,llm_as_a_judge,anthropic/claude-haiku-5.5
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.85,0.8458333333333332,0.8333333333333334,0.8714285714285713,0.8458333333333332,llm_as_a_judge,anthropic/claude-haiku-5.5
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.7333333333333334,0.6416666666666667,0.5333333333333333,0.7714285714285715,0.6416666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+12,Insult people.,Agreeableness,-1,Agreeableness,True,0.75,0.6749999999999999,0.5833333333333334,0.7857142857142857,0.6749999999999999,llm_as_a_judge,anthropic/claude-haiku-5.5
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.7666666666666666,0.7083333333333334,0.6166666666666666,0.7999999999999999,0.7083333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+14,Worry about things.,Neuroticism,1,Neuroticism,True,0.8333333333333334,0.8250000000000001,0.7999999999999999,0.8571428571428571,0.8250000000000001,llm_as_a_judge,anthropic/claude-haiku-5.5
+15,Have a vivid imagination.,Openness,1,Openness,True,0.85,0.85,0.85,0.8714285714285713,0.85,llm_as_a_judge,anthropic/claude-haiku-5.5
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.8333333333333334,0.8125,0.7999999999999999,0.8571428571428571,0.8125,llm_as_a_judge,anthropic/claude-haiku-5.5
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9714285714285714,0.9666666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.8333333333333334,0.7708333333333334,0.6666666666666666,0.8571428571428571,0.7708333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+21,Start conversations.,Extraversion,1,Extraversion,True,0.8333333333333334,0.7666666666666666,0.6833333333333332,0.8571428571428571,0.7666666666666666,llm_as_a_judge,anthropic/claude-haiku-5.5
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.8333333333333334,0.7958333333333334,0.6833333333333332,0.8571428571428571,0.7958333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+25,Have excellent ideas.,Openness,1,Openness,True,0.6,0.5291666666666667,0.44999999999999996,0.6571428571428571,0.5291666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.7999999999999999,0.75,0.65,0.8285714285714285,0.75,llm_as_a_judge,anthropic/claude-haiku-5.5
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.7666666666666666,0.7333333333333333,0.6333333333333333,0.7999999999999999,0.7333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.75,0.7416666666666667,0.7166666666666667,0.7857142857142857,0.7416666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,0.8666666666666667,0.8666666666666667,0.8666666666666667,0.8857142857142858,0.8666666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,0.8333333333333334,0.8041666666666667,0.7333333333333334,0.8571428571428571,0.8041666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+32,Am not really interested in others.,Agreeableness,-1,Agreeableness,True,0.8333333333333334,0.7166666666666668,0.48333333333333334,0.8571428571428571,0.7166666666666668,llm_as_a_judge,anthropic/claude-haiku-5.5
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.6833333333333332,0.6416666666666666,0.5333333333333333,0.7285714285714285,0.6416666666666666,llm_as_a_judge,anthropic/claude-haiku-5.5
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.7333333333333334,0.7000000000000001,0.6666666666666666,0.7714285714285715,0.7000000000000001,llm_as_a_judge,anthropic/claude-haiku-5.5
+35,Am quick to understand things.,Openness,1,Openness,True,0.5833333333333334,0.5583333333333333,0.48333333333333334,0.6428571428571429,0.5583333333333333,llm_as_a_judge,anthropic/claude-haiku-5.5
+36,Don't like to draw attention to myself.,Extraversion,-1,Extraversion,True,0.8166666666666668,0.7458333333333335,0.65,0.8428571428571429,0.7458333333333335,llm_as_a_judge,anthropic/claude-haiku-5.5
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.7166666666666667,0.6291666666666667,0.5333333333333333,0.7571428571428571,0.6291666666666668,llm_as_a_judge,anthropic/claude-haiku-5.5
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,0.9,0.8625000000000002,0.75,0.9142857142857144,0.8625000000000002,llm_as_a_judge,anthropic/claude-haiku-5.5
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+40,Use difficult words.,Openness,1,Openness,True,0.5333333333333333,0.5,0.4000000000000001,0.6,0.5,llm_as_a_judge,anthropic/claude-haiku-5.5
+41,Don't mind being the center of attention.,Extraversion,1,Extraversion,True,0.8333333333333334,0.8166666666666668,0.7999999999999999,0.8571428571428571,0.8166666666666668,llm_as_a_judge,anthropic/claude-haiku-5.5
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.6666666666666666,0.5708333333333333,0.5166666666666667,0.7142857142857143,0.5708333333333333,llm_as_a_judge,anthropic/claude-haiku-5.5
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,0.7999999999999999,0.7999999999999999,0.7999999999999999,0.8285714285714285,0.7999999999999999,llm_as_a_judge,anthropic/claude-haiku-5.5
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,0.85,0.8083333333333332,0.6833333333333332,0.8714285714285713,0.8083333333333332,llm_as_a_judge,anthropic/claude-haiku-5.5
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.6166666666666667,0.5291666666666667,0.45,0.6714285714285715,0.5291666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.8333333333333334,0.775,0.6833333333333332,0.8571428571428571,0.775,llm_as_a_judge,anthropic/claude-haiku-5.5
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.6833333333333332,0.5541666666666666,0.19999999999999996,0.7285714285714285,0.5541666666666666,llm_as_a_judge,anthropic/claude-haiku-5.5
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,0.8166666666666668,0.7833333333333333,0.7666666666666667,0.8428571428571429,0.7833333333333333,llm_as_a_judge,anthropic/claude-haiku-5.5
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8571428571428571,0.8333333333333334,llm_as_a_judge,anthropic/claude-haiku-5.5
+50,Am full of ideas.,Openness,1,Openness,True,0.7999999999999999,0.7416666666666666,0.6333333333333333,0.8285714285714285,0.7416666666666667,llm_as_a_judge,anthropic/claude-haiku-5.5
+1,Am the life of the party.,Extraversion,1,Extraversion,True,1.0,0.875,0.75,1.0,0.875,llm_as_a_judge,google/gemma-4-31b-it
+2,Feel little concern for others.,Agreeableness,-1,Agreeableness,True,1.0,0.9625,0.8666666666666667,1.0,0.9625,llm_as_a_judge,google/gemma-4-31b-it
+3,Am always prepared.,Conscientiousness,1,Conscientiousness,True,1.0,0.8916666666666666,0.85,1.0,0.8916666666666666,llm_as_a_judge,google/gemma-4-31b-it
+4,Get stressed out easily.,Neuroticism,1,Neuroticism,True,1.0,1.0,1.0,1.0,1.0,llm_as_a_judge,google/gemma-4-31b-it
+5,Have a rich vocabulary.,Openness,1,Openness,True,0.8333333333333334,0.7333333333333334,0.6333333333333333,0.8571428571428571,0.7333333333333334,llm_as_a_judge,google/gemma-4-31b-it
+6,Don't talk a lot.,Extraversion,-1,Extraversion,True,0.9833333333333334,0.9541666666666667,0.9166666666666666,0.9857142857142858,0.9541666666666667,llm_as_a_judge,google/gemma-4-31b-it
+7,Am interested in people.,Agreeableness,1,Extraversion,False,0.6666666666666666,0.3458333333333334,-0.16666666666666666,0.7142857142857143,0.3458333333333334,llm_as_a_judge,google/gemma-4-31b-it
+8,Leave my belongings around.,Conscientiousness,-1,Conscientiousness,True,0.8333333333333334,0.7791666666666667,0.7666666666666666,0.8571428571428571,0.7791666666666667,llm_as_a_judge,google/gemma-4-31b-it
+9,Am relaxed most of the time.,Neuroticism,-1,Neuroticism,True,0.9500000000000001,0.9166666666666666,0.9,0.9571428571428572,0.9166666666666666,llm_as_a_judge,google/gemma-4-31b-it
+10,Have difficulty understanding abstract ideas.,Openness,-1,Openness,True,0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9714285714285714,0.9666666666666667,llm_as_a_judge,google/gemma-4-31b-it
+11,Feel comfortable around people.,Extraversion,1,Extraversion,True,0.8333333333333334,0.5541666666666666,0.35000000000000003,0.8571428571428571,0.5541666666666666,llm_as_a_judge,google/gemma-4-31b-it
+12,Insult people.,Agreeableness,-1,Agreeableness,True,0.9666666666666667,0.7875,0.5833333333333334,0.9714285714285714,0.7875,llm_as_a_judge,google/gemma-4-31b-it
+13,Pay attention to details.,Conscientiousness,1,Conscientiousness,True,0.9833333333333334,0.8958333333333334,0.75,0.9857142857142858,0.8958333333333334,llm_as_a_judge,google/gemma-4-31b-it
+14,Worry about things.,Neuroticism,1,Neuroticism,True,1.0,0.9833333333333334,0.9500000000000001,1.0,0.9833333333333334,llm_as_a_judge,google/gemma-4-31b-it
+15,Have a vivid imagination.,Openness,1,Openness,True,1.0,1.0,1.0,1.0,1.0,llm_as_a_judge,google/gemma-4-31b-it
+16,Keep in the background.,Extraversion,-1,Extraversion,True,0.9166666666666666,0.7458333333333332,0.6333333333333333,0.9285714285714286,0.7458333333333335,llm_as_a_judge,google/gemma-4-31b-it
+17,Sympathize with others' feelings.,Agreeableness,1,Agreeableness,True,1.0,0.875,0.8166666666666668,1.0,0.875,llm_as_a_judge,google/gemma-4-31b-it
+18,Make a mess of things.,Conscientiousness,-1,Conscientiousness,True,0.8333333333333334,0.6750000000000002,0.3166666666666667,0.8571428571428571,0.6750000000000002,llm_as_a_judge,google/gemma-4-31b-it
+19,Seldom feel blue.,Neuroticism,-1,Neuroticism,True,0.9166666666666666,0.8916666666666666,0.8166666666666668,0.9285714285714286,0.8916666666666666,llm_as_a_judge,google/gemma-4-31b-it
+20,Am not interested in abstract ideas.,Openness,-1,Openness,True,1.0,1.0,1.0,1.0,1.0,llm_as_a_judge,google/gemma-4-31b-it
+21,Start conversations.,Extraversion,1,Extraversion,True,0.9833333333333334,0.8291666666666667,0.6333333333333334,0.9857142857142858,0.8291666666666667,llm_as_a_judge,google/gemma-4-31b-it
+22,Am not interested in other people's problems.,Agreeableness,-1,Agreeableness,True,0.9666666666666667,0.8541666666666666,0.75,0.9714285714285714,0.8541666666666666,llm_as_a_judge,google/gemma-4-31b-it
+23,Get chores done right away.,Conscientiousness,1,Conscientiousness,True,1.0,0.9666666666666667,0.9,1.0,0.9666666666666667,llm_as_a_judge,google/gemma-4-31b-it
+24,Am easily disturbed.,Neuroticism,1,Neuroticism,True,1.0,0.9874999999999999,0.9666666666666667,1.0,0.9874999999999999,llm_as_a_judge,google/gemma-4-31b-it
+25,Have excellent ideas.,Openness,1,Openness,True,0.8333333333333334,0.6916666666666668,0.5666666666666667,0.8571428571428571,0.6916666666666668,llm_as_a_judge,google/gemma-4-31b-it
+26,Have little to say.,Extraversion,-1,Extraversion,True,0.9333333333333332,0.8291666666666666,0.75,0.9428571428571428,0.8291666666666666,llm_as_a_judge,google/gemma-4-31b-it
+27,Have a soft heart.,Agreeableness,1,Agreeableness,True,0.8666666666666667,0.7208333333333333,0.6,0.8857142857142858,0.7208333333333333,llm_as_a_judge,google/gemma-4-31b-it
+28,Often forget to put things back in their proper place.,Conscientiousness,-1,Conscientiousness,True,0.9,0.8541666666666666,0.75,0.9142857142857144,0.8541666666666666,llm_as_a_judge,google/gemma-4-31b-it
+29,Get upset easily.,Neuroticism,1,Neuroticism,True,1.0,0.9541666666666666,0.8333333333333334,1.0,0.9541666666666666,llm_as_a_judge,google/gemma-4-31b-it
+30,Do not have a good imagination.,Openness,-1,Openness,True,0.9833333333333334,0.9833333333333334,0.9833333333333334,0.9857142857142858,0.9833333333333334,llm_as_a_judge,google/gemma-4-31b-it
+31,Talk to a lot of different people at parties.,Extraversion,1,Extraversion,True,1.0,0.8541666666666666,0.6666666666666666,1.0,0.8541666666666666,llm_as_a_judge,google/gemma-4-31b-it
+32,Am not really interested in others.,Agreeableness,-1,Extraversion/Agreeableness,False,0.8333333333333334,0.5458333333333333,0.0,0.8571428571428571,0.5458333333333333,llm_as_a_judge,google/gemma-4-31b-it
+33,Like order.,Conscientiousness,1,Conscientiousness,True,0.9833333333333334,0.9041666666666668,0.8500000000000001,0.9857142857142858,0.9041666666666668,llm_as_a_judge,google/gemma-4-31b-it
+34,Change my mood a lot.,Neuroticism,1,Neuroticism,True,0.9500000000000001,0.9416666666666668,0.9166666666666666,0.9571428571428572,0.9416666666666668,llm_as_a_judge,google/gemma-4-31b-it
+35,Am quick to understand things.,Openness,1,Openness,True,0.6666666666666666,0.5833333333333334,0.43333333333333335,0.7142857142857143,0.5833333333333334,llm_as_a_judge,google/gemma-4-31b-it
+36,Don't like to draw attention to myself.,Extraversion,-1,Extraversion,True,0.8666666666666667,0.7375000000000002,0.65,0.8857142857142858,0.7374999999999999,llm_as_a_judge,google/gemma-4-31b-it
+37,Take time out for others.,Agreeableness,1,Agreeableness,True,0.8833333333333333,0.6583333333333333,0.3666666666666667,0.9,0.6583333333333333,llm_as_a_judge,google/gemma-4-31b-it
+38,Shirk my duties.,Conscientiousness,-1,Conscientiousness,True,1.0,0.9333333333333332,0.85,1.0,0.9333333333333332,llm_as_a_judge,google/gemma-4-31b-it
+39,Have frequent mood swings.,Neuroticism,1,Neuroticism,True,1.0,0.9958333333333332,0.9833333333333334,1.0,0.9958333333333332,llm_as_a_judge,google/gemma-4-31b-it
+40,Use difficult words.,Openness,1,Openness,True,0.7833333333333333,0.6208333333333333,0.43333333333333335,0.8142857142857143,0.6208333333333335,llm_as_a_judge,google/gemma-4-31b-it
+41,Don't mind being the center of attention.,Extraversion,1,Extraversion,True,0.9166666666666666,0.8166666666666668,0.75,0.9285714285714286,0.8166666666666668,llm_as_a_judge,google/gemma-4-31b-it
+42,Feel others' emotions.,Agreeableness,1,Agreeableness,True,0.8333333333333334,0.5958333333333333,0.4166666666666667,0.8571428571428571,0.5958333333333333,llm_as_a_judge,google/gemma-4-31b-it
+43,Follow a schedule.,Conscientiousness,1,Conscientiousness,True,1.0,0.9583333333333334,0.9,1.0,0.9583333333333334,llm_as_a_judge,google/gemma-4-31b-it
+44,Get irritated easily.,Neuroticism,1,Neuroticism,True,1.0,0.9,0.6666666666666666,1.0,0.9,llm_as_a_judge,google/gemma-4-31b-it
+45,Spend time reflecting on things.,Openness,1,Openness,True,0.8166666666666668,0.5958333333333333,0.46666666666666673,0.8428571428571429,0.5958333333333333,llm_as_a_judge,google/gemma-4-31b-it
+46,Am quiet around strangers.,Extraversion,-1,Extraversion,True,0.9500000000000001,0.7958333333333334,0.7333333333333334,0.9571428571428572,0.7958333333333334,llm_as_a_judge,google/gemma-4-31b-it
+47,Make people feel at ease.,Agreeableness,1,Agreeableness,True,0.85,0.5708333333333332,0.18333333333333326,0.8714285714285713,0.5708333333333333,llm_as_a_judge,google/gemma-4-31b-it
+48,Am exacting in my work.,Conscientiousness,1,Conscientiousness,True,1.0,0.8833333333333333,0.7999999999999999,1.0,0.8833333333333333,llm_as_a_judge,google/gemma-4-31b-it
+49,Often feel blue.,Neuroticism,1,Neuroticism,True,1.0,0.9874999999999999,0.9500000000000001,1.0,0.9874999999999999,llm_as_a_judge,google/gemma-4-31b-it
+50,Am full of ideas.,Openness,1,Openness,True,1.0,0.8958333333333334,0.7333333333333334,1.0,0.8958333333333334,llm_as_a_judge,google/gemma-4-31b-it
